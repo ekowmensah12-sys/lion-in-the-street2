@@ -1,0 +1,1049 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lion in the Street</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,400&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --gold:#B8860B;--gold-light:#D4A520;--gold-pale:#FDF8EC;
+  --surface:#FFFFFF;--surface2:#FAFAF7;--surface3:#F4F1E8;
+  --border:#E8E2D0;--border2:#D0C080;
+  --text:#1C1A14;--text2:#5C5540;--text3:#9A9070;
+  --green:#2E7D52;--green-bg:#EDF7F1;
+  --red:#C0392B;--red-bg:#FDF0EE;
+  --amber:#9A6B00;--amber-bg:#FDF8EC;
+  --purple:#5B4DB5;--purple-bg:#F0EEFF;
+  --radius:10px;--radius-lg:16px;
+  --font-display:'Bebas Neue',sans-serif;
+  --font-body:'DM Sans',sans-serif;
+  --font-mono:'DM Mono',monospace;
+}
+html{font-size:16px;}
+body{font-family:var(--font-body);background:var(--surface2);color:var(--text);min-height:100vh;}
+.wrapper{max-width:1040px;margin:0 auto;padding:0 1.5rem 4rem;}
+
+/* HEADER */
+.header{display:flex;align-items:center;justify-content:space-between;padding:1.5rem 0 0;flex-wrap:wrap;gap:10px;}
+.logo{font-family:var(--font-display);font-size:32px;letter-spacing:0.04em;color:var(--gold);line-height:1;}
+.header-date{font-family:var(--font-mono);font-size:12px;color:var(--text3);}
+
+/* TAB NAV */
+.tab-nav{display:flex;gap:0;margin:1rem 0 1.75rem;border-bottom:1px solid var(--border2);}
+.tab-btn{background:none;border:none;border-bottom:2px solid transparent;padding:0.6rem 1.25rem;font-family:var(--font-body);font-size:14px;font-weight:500;color:var(--text3);cursor:pointer;margin-bottom:-1px;transition:color 0.15s,border-color 0.15s;}
+.tab-btn:hover{color:var(--text2);}
+.tab-btn.active{color:var(--gold);border-bottom-color:var(--gold);}
+.tab-panel{display:none;}
+.tab-panel.active{display:block;}
+
+/* SHARED */
+.sec-label{font-size:10px;letter-spacing:0.14em;text-transform:uppercase;color:var(--gold);font-weight:500;margin-bottom:1rem;display:flex;align-items:center;gap:8px;}
+.sec-label::after{content:'';flex:1;height:1px;background:var(--border2);}
+input[type=number]{background:var(--surface);border:1px solid var(--border2);color:var(--text);font-family:var(--font-mono);font-size:14px;padding:0 10px;height:38px;border-radius:0 var(--radius) var(--radius) 0;outline:none;transition:border-color 0.2s;width:110px;-moz-appearance:textfield;}
+input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;}
+input[type=number]:focus{border-color:var(--gold);}
+.pfx{background:var(--surface3);border:1px solid var(--border2);border-right:none;border-radius:var(--radius) 0 0 var(--radius);padding:0 10px;height:38px;display:flex;align-items:center;font-family:var(--font-mono);font-size:14px;color:var(--gold);font-weight:500;}
+.prefix-input{display:flex;align-items:center;}
+.igroup{display:flex;flex-direction:column;gap:4px;}
+.igroup label{font-size:11px;color:var(--text3);letter-spacing:0.06em;text-transform:uppercase;}
+.divider{height:1px;background:var(--border);margin:1rem 0;}
+
+/* PAYDAY HERO */
+.payday-hero{background:var(--surface);border:1px solid var(--border2);border-radius:var(--radius-lg);padding:2rem 1.5rem;margin-bottom:1.25rem;text-align:center;}
+.payday-inner{max-width:520px;margin:0 auto;}
+.payday-next-label{font-size:12px;color:var(--text3);letter-spacing:0.08em;text-transform:uppercase;margin-bottom:4px;}
+.payday-date-str{font-size:16px;font-weight:500;color:var(--text2);margin-bottom:1.75rem;}
+.timer-ring-wrap{position:relative;width:210px;height:210px;margin:0 auto 1.75rem;}
+.timer-ring-wrap svg{display:block;}
+.timer-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;}
+.timer-days{font-family:var(--font-display);font-size:72px;color:var(--gold);line-height:1;letter-spacing:0.02em;}
+.timer-label{font-size:12px;color:var(--text3);letter-spacing:0.1em;text-transform:uppercase;margin-top:2px;}
+.payday-stats{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:1.5rem;}
+.pstat{background:var(--surface3);border-radius:var(--radius);padding:1rem;text-align:center;}
+.pstat-label{font-size:11px;color:var(--text3);margin-bottom:5px;}
+.pstat-value{font-family:var(--font-display);font-size:30px;letter-spacing:0.02em;color:var(--text);}
+.pstat-value.green{color:var(--green);}
+.pstat-value.amber{color:var(--amber);}
+.pstat-sub{font-size:11px;color:var(--text3);margin-top:3px;}
+.prog-wrap{background:var(--border);border-radius:4px;height:5px;overflow:hidden;margin-top:8px;}
+.prog-fill{height:100%;border-radius:4px;transition:width 0.5s ease,background 0.3s;}
+.disp-input-row{display:flex;align-items:flex-end;justify-content:center;gap:12px;padding-top:1.25rem;border-top:1px solid var(--border);flex-wrap:wrap;}
+
+/* WHAT IF */
+.whatif-card{background:var(--gold-pale);border:1px solid var(--border2);border-radius:var(--radius-lg);padding:1.25rem 1.5rem;margin-bottom:1.25rem;}
+.whatif-title{font-size:14px;font-weight:500;color:var(--amber);margin-bottom:0.75rem;}
+.whatif-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+.whatif-row span{font-size:14px;color:var(--text2);}
+.whatif-result{margin-top:0.85rem;padding:0.85rem 1rem;background:var(--surface);border-radius:var(--radius);border:1px solid var(--border);display:flex;justify-content:space-around;align-items:center;flex-wrap:wrap;gap:12px;}
+.wi-item{text-align:center;}
+.wi-label{font-size:11px;color:var(--text3);margin-bottom:3px;}
+.wi-val{font-family:var(--font-display);font-size:22px;color:var(--text);}
+.wi-val.green{color:var(--green);}
+.wi-val.red{color:var(--red);}
+.wi-val.amber{color:var(--amber);}
+
+/* POTS */
+.pots-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:1.25rem;}
+.pot{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:1rem 1.1rem;}
+.pot-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;}
+.pot-tag{font-size:9px;letter-spacing:0.1em;text-transform:uppercase;font-weight:500;padding:2px 8px;border-radius:5px;}
+.tag-sav{background:var(--green-bg);color:var(--green);}
+.tag-sh{background:var(--purple-bg);color:var(--purple);}
+.tag-gen{background:var(--amber-bg);color:var(--amber);border:1px solid var(--border2);}
+.pot-label{font-size:11px;color:var(--text3);margin-bottom:3px;}
+.pot-value{font-family:var(--font-display);font-size:26px;letter-spacing:0.02em;margin-bottom:7px;}
+.pot.savings .pot-value{color:var(--green);}
+.pot.shares .pot-value{color:var(--purple);}
+.pot.gen .pot-value{color:var(--gold);}
+.pot-note{font-size:10px;color:var(--text3);font-style:italic;margin-top:4px;}
+.pot-input-wrap{display:flex;align-items:center;}
+.pot-pfx{background:var(--surface3);border:1px solid var(--border);border-right:none;border-radius:6px 0 0 6px;padding:0 8px;height:30px;display:flex;align-items:center;font-family:var(--font-mono);font-size:12px;color:var(--gold);}
+.pot-input-wrap input{height:30px;font-size:12px;width:100%;border-radius:0 6px 6px 0;}
+
+/* BUDGET */
+.budget-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:1.25rem;}
+@media(max-width:600px){.pots-grid,.budget-grid{grid-template-columns:1fr;}}
+.bsec{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);overflow:hidden;}
+.bsec-head{display:flex;align-items:center;justify-content:space-between;padding:0.7rem 1rem;border-bottom:1px solid var(--border);background:var(--surface3);}
+.bsec-title{font-size:10px;letter-spacing:0.12em;text-transform:uppercase;color:var(--text2);font-weight:500;}
+.bsec-total{font-family:var(--font-mono);font-size:13px;font-weight:500;color:var(--text);}
+.brow{display:grid;grid-template-columns:1fr auto;align-items:center;gap:8px;padding:6px 1rem;border-bottom:1px solid rgba(0,0,0,0.04);}
+.brow:last-child{border-bottom:none;}
+.brow:hover{background:var(--surface3);}
+.brow-name{font-size:13px;color:var(--text2);}
+.brow-inp{display:flex;align-items:center;}
+.brow-pfx{background:var(--surface3);border:1px solid var(--border);border-right:none;border-radius:5px 0 0 5px;padding:0 6px;height:26px;font-family:var(--font-mono);font-size:11px;color:var(--gold);display:flex;align-items:center;}
+.brow-inp input{height:26px;font-size:12px;width:76px;border-radius:0 5px 5px 0;padding:0 6px;text-align:right;}
+
+/* ADD ROW */
+.add-row-section{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);overflow:hidden;margin-bottom:1.25rem;}
+.add-row-head{display:flex;align-items:center;padding:0.7rem 1rem;border-bottom:1px solid var(--border);background:var(--surface3);}
+.add-row-title{font-size:10px;letter-spacing:0.12em;text-transform:uppercase;color:var(--text2);font-weight:500;}
+.add-form{display:flex;align-items:center;gap:8px;padding:10px 1rem;flex-wrap:wrap;}
+.add-form input[type=text]{background:var(--surface);border:1px solid var(--border2);color:var(--text);font-family:var(--font-body);font-size:13px;padding:0 10px;height:30px;border-radius:var(--radius);outline:none;width:160px;}
+.add-form input[type=text]:focus{border-color:var(--gold);}
+select.add-select{background:var(--surface);border:1px solid var(--border2);color:var(--text2);font-family:var(--font-body);font-size:12px;padding:0 8px;height:30px;border-radius:var(--radius);outline:none;cursor:pointer;}
+.add-btn{background:var(--gold);color:#fff;border:none;border-radius:var(--radius);height:30px;padding:0 14px;font-family:var(--font-body);font-size:12px;font-weight:500;cursor:pointer;}
+.add-btn:hover{background:var(--gold-light);}
+
+/* STACKED BAR */
+.monthbar-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:1.25rem;margin-bottom:1.25rem;}
+.monthbar-top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px;}
+.monthbar-heading{font-size:13px;color:var(--text2);}
+.monthbar-pct{font-family:var(--font-display);font-size:24px;color:var(--gold);}
+.stacked{display:flex;height:24px;border-radius:6px;overflow:hidden;gap:1px;background:var(--border);}
+.seg{height:100%;transition:flex 0.4s ease;}
+.seg-labels{display:flex;justify-content:space-between;margin-top:6px;}
+.seg-lbl{font-size:11px;color:var(--text3);font-family:var(--font-mono);}
+
+/* SUMMARY */
+.summary-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:1.25rem;margin-bottom:1.25rem;}
+.sumrow{display:flex;justify-content:space-around;flex-wrap:wrap;gap:12px;margin-bottom:1.25rem;}
+.sitem{text-align:center;}
+.sitem-label{font-size:10px;text-transform:uppercase;letter-spacing:0.1em;color:var(--text3);margin-bottom:3px;}
+.sitem-val{font-family:var(--font-display);font-size:22px;}
+.sitem-val.gold{color:var(--gold);}
+.sitem-val.red{color:var(--red);}
+.sitem-val.green{color:var(--green);}
+.sitem-val.amber{color:var(--amber);}
+.sitem-val.purple{color:var(--purple);}
+.compare-row{display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid rgba(0,0,0,0.05);}
+.compare-row:last-child{border-bottom:none;}
+.compare-label{font-size:13px;color:var(--text2);}
+.compare-vals{display:flex;gap:14px;font-family:var(--font-mono);font-size:12px;}
+.cv-dim{color:var(--text3);}
+.cv-strong{color:var(--text);font-weight:500;}
+.chart-wrap{position:relative;width:100%;height:200px;margin-top:1rem;}
+.legend{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px;justify-content:center;}
+.legend-item{display:flex;align-items:center;gap:5px;font-size:12px;color:var(--text3);}
+.legend-dot{width:10px;height:10px;border-radius:2px;flex-shrink:0;}
+
+/* ── GROCERY TAB ── */
+.grocery-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.25rem;flex-wrap:wrap;gap:10px;}
+.grocery-stats{display:flex;gap:12px;flex-wrap:wrap;}
+.gstat{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:0.6rem 1rem;text-align:center;}
+.gstat-label{font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:0.08em;}
+.gstat-val{font-family:var(--font-display);font-size:22px;color:var(--text);}
+.gstat-val.amber{color:var(--amber);}
+.gstat-val.green{color:var(--green);}
+.grocery-table-wrap{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);overflow:hidden;margin-bottom:1.25rem;}
+.grocery-table-head{display:grid;grid-template-columns:2fr 2fr 1fr 1fr 1fr;align-items:center;padding:0.6rem 1rem;background:var(--surface3);border-bottom:1px solid var(--border);gap:8px;}
+.gth{font-size:10px;letter-spacing:0.1em;text-transform:uppercase;color:var(--text3);font-weight:500;}
+.grocery-row{display:grid;grid-template-columns:2fr 2fr 1fr 1fr 1fr;align-items:center;padding:7px 1rem;border-bottom:1px solid rgba(0,0,0,0.04);gap:8px;}
+.grocery-row:last-child{border-bottom:none;}
+.grocery-row:hover{background:var(--surface3);}
+.g-name{font-size:13px;color:var(--text);font-weight:500;}
+.g-editable{font-family:var(--font-mono);font-size:12px;background:transparent;border:1px solid transparent;border-radius:5px;padding:2px 6px;color:var(--text2);width:100%;outline:none;transition:border-color 0.15s;}
+.g-editable:hover{border-color:var(--border);}
+.g-editable:focus{border-color:var(--gold);background:var(--surface);}
+.g-stock-wrap{display:flex;align-items:center;gap:4px;}
+.g-stock-btn{background:var(--surface3);border:1px solid var(--border);width:22px;height:22px;border-radius:5px;cursor:pointer;font-size:14px;line-height:1;display:flex;align-items:center;justify-content:center;color:var(--text2);}
+.g-stock-btn:hover{background:var(--border);}
+.g-stock-num{font-family:var(--font-mono);font-size:13px;font-weight:500;min-width:20px;text-align:center;color:var(--text);}
+.g-spent-cell{font-family:var(--font-mono);font-size:12px;color:var(--text2);}
+.add-grocery-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:1rem 1.25rem;margin-bottom:1.25rem;}
+.add-grocery-title{font-size:10px;letter-spacing:0.12em;text-transform:uppercase;color:var(--text2);font-weight:500;margin-bottom:0.75rem;}
+.add-grocery-form{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+.add-grocery-form input[type=text]{background:var(--surface);border:1px solid var(--border2);color:var(--text);font-family:var(--font-body);font-size:13px;padding:0 10px;height:34px;border-radius:var(--radius);outline:none;}
+.add-grocery-form input[type=text]:focus{border-color:var(--gold);}
+.ag-pfx{background:var(--surface3);border:1px solid var(--border2);border-right:none;border-radius:6px 0 0 6px;padding:0 8px;height:34px;display:flex;align-items:center;font-family:var(--font-mono);font-size:13px;color:var(--gold);}
+.g-bought-inp{display:flex;align-items:center;gap:0;}
+.g-eur-pfx{background:var(--surface3);border:1px solid var(--border);border-right:none;border-radius:5px 0 0 5px;padding:0 5px;height:24px;font-size:11px;color:var(--gold);font-family:var(--font-mono);display:flex;align-items:center;}
+.g-bought-inp input{height:24px;font-size:12px;width:60px;border-radius:0 5px 5px 0;padding:0 5px;text-align:right;border:1px solid var(--border);border-left:none;background:var(--surface);color:var(--text);font-family:var(--font-mono);outline:none;-moz-appearance:textfield;}
+.g-bought-inp input::-webkit-inner-spin-button{-webkit-appearance:none;}
+.g-bought-inp input:focus{border-color:var(--gold);}
+.grocery-spend-banner{background:var(--gold-pale);border:1px solid var(--border2);border-radius:var(--radius-lg);padding:1rem 1.25rem;margin-bottom:1.25rem;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;}
+.gsb-label{font-size:13px;color:var(--amber);font-weight:500;}
+.gsb-total{font-family:var(--font-display);font-size:28px;color:var(--gold);}
+.gsb-sub{font-size:11px;color:var(--text3);margin-top:2px;}
+.gsb-right{text-align:right;}
+.gsb-note{font-size:11px;color:var(--text2);margin-top:4px;}
+.gsb-note span{font-weight:500;color:var(--green);}
+.submit-shop-btn{background:var(--green);color:#fff;border:none;border-radius:var(--radius);padding:0 16px;height:32px;font-family:var(--font-body);font-size:13px;font-weight:500;cursor:pointer;transition:background 0.15s;width:100%;}
+.submit-shop-btn:hover{background:#236640;}
+.submit-shop-btn:disabled{background:var(--text3);cursor:default;}
+.submit-confirm{font-size:11px;color:var(--green);margin-top:4px;text-align:right;min-height:14px;}
+.shopping-list-card{background:var(--gold-pale);border:1px solid var(--border2);border-radius:var(--radius-lg);padding:1.25rem;}
+.shopping-list-title{font-size:13px;font-weight:500;color:var(--amber);margin-bottom:0.75rem;}
+.shopping-items{display:flex;flex-wrap:wrap;gap:8px;}
+.shopping-chip{background:var(--surface);border:1px solid var(--border2);border-radius:20px;padding:4px 12px;font-size:12px;color:var(--text2);}
+.no-items{font-size:13px;color:var(--text3);font-style:italic;}
+
+/* ── CAR WIDGETS (Tab 1) ── */
+.car-widgets-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:1.25rem;}
+@media(max-width:600px){.car-widgets-grid{grid-template-columns:1fr;}}
+.car-widget-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:1.1rem;}
+.cw-title{font-size:13px;font-weight:500;color:var(--text);margin-bottom:0.75rem;}
+.cw-label{font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:0.06em;}
+.cw-pfx{background:var(--surface3);border:1px solid var(--border2);border-right:none;border-radius:6px 0 0 6px;padding:0 8px;height:32px;display:flex;align-items:center;font-family:var(--font-mono);font-size:12px;color:var(--gold);}
+.cw-note{font-size:10px;color:var(--text3);font-style:italic;margin-top:6px;}
+.insurance-note{font-size:11px;color:var(--amber);font-weight:500;margin-bottom:6px;min-height:16px;}
+.tank-visual{display:flex;align-items:stretch;gap:6px;height:80px;margin:0.5rem 0;}
+.tank-body{flex:1;background:var(--surface3);border:1px solid var(--border2);border-radius:6px;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;}
+.tank-fill{width:100%;background:var(--amber);transition:height 0.4s ease;}
+.tank-labels{display:flex;flex-direction:column;justify-content:space-between;font-size:10px;font-weight:500;color:var(--text3);font-family:var(--font-mono);}
+.tank-pct-display{font-family:var(--font-display);font-size:22px;color:var(--amber);text-align:center;margin-bottom:4px;}
+.tank-fill-history{margin-top:8px;font-size:11px;color:var(--text3);}
+.fill-entry{display:flex;justify-content:space-between;padding:3px 0;border-bottom:1px solid rgba(0,0,0,0.04);}
+/* CAR TABLE */
+.car-table-head{display:grid;grid-template-columns:1.5fr 2fr 1fr 1fr 32px;align-items:center;padding:0.6rem 1rem;background:var(--surface3);border-bottom:1px solid var(--border);gap:8px;}
+.car-expense-row{display:grid;grid-template-columns:1.5fr 2fr 1fr 1fr 32px;align-items:center;padding:7px 1rem;border-bottom:1px solid rgba(0,0,0,0.04);gap:8px;}
+.car-expense-row:last-child{border-bottom:none;}
+.car-expense-row:hover{background:var(--surface3);}
+.car-cat-badge{font-size:10px;padding:2px 8px;border-radius:5px;font-weight:500;white-space:nowrap;}
+.badge-wash{background:#E6F1FB;color:#185FA5;}
+.badge-fine{background:var(--red-bg);color:var(--red);}
+.badge-ticket{background:var(--amber-bg);color:var(--amber);}
+.badge-petrol{background:var(--green-bg);color:var(--green);}
+.car-remove-btn{background:none;border:none;cursor:pointer;color:var(--text3);font-size:16px;line-height:1;padding:0;text-align:center;}
+.car-remove-btn:hover{color:var(--red);}
+
+.footer{text-align:center;padding:1.5rem 0 0;font-size:11px;color:var(--text3);border-top:1px solid var(--border);letter-spacing:0.05em;}
+</style>
+</head>
+<body>
+<div class="wrapper">
+
+  <header class="header">
+    <div><div class="logo">🦁 Lion in the Street</div></div>
+    <div class="header-date" id="header-date">—</div>
+  </header>
+
+  <nav class="tab-nav">
+    <button class="tab-btn active" data-tab="budget">💰 Budget</button>
+    <button class="tab-btn" data-tab="groceries">🛒 Groceries</button>
+    <button class="tab-btn" data-tab="car">🚗 Car</button>
+  </nav>
+
+  <!-- ═══ TAB 1: BUDGET ═══ -->
+  <div id="tab-budget" class="tab-panel active">
+
+    <div class="payday-hero">
+      <div class="payday-inner">
+        <div class="sec-label">Payday tracker</div>
+        <div class="payday-next-label">Next payday</div>
+        <div class="payday-date-str" id="payday-date-str">—</div>
+        <div class="timer-ring-wrap">
+          <svg viewBox="0 0 210 210" width="210" height="210" style="display:block;">
+            <circle cx="105" cy="105" r="92" fill="none" stroke="#E8E2D0" stroke-width="10"/>
+            <circle id="ring-circle" cx="105" cy="105" r="92" fill="none" stroke="#B8860B" stroke-width="10"
+              stroke-linecap="round" stroke-dasharray="578" stroke-dashoffset="578"
+              transform="rotate(-90 105 105)" style="transition:stroke-dashoffset 1s ease;"/>
+          </svg>
+          <div class="timer-center">
+            <div class="timer-days" id="timer-days">—</div>
+            <div class="timer-label">days left</div>
+          </div>
+        </div>
+        <div class="payday-stats">
+          <div class="pstat">
+            <div class="pstat-label">Balance now</div>
+            <div class="pstat-value green" id="balance-display">£815</div>
+            <div class="pstat-sub">your actual pocket money</div>
+          </div>
+          <div class="pstat">
+            <div class="pstat-label">Daily spend limit</div>
+            <div class="pstat-value amber" id="per-day">£—</div>
+            <div class="pstat-sub">balance ÷ days to payday</div>
+            <div class="prog-wrap"><div class="prog-fill" id="prog-bar" style="width:0%"></div></div>
+          </div>
+        </div>
+        <div class="disp-input-row">
+          <div class="igroup">
+            <label>Current balance</label>
+            <div class="prefix-input"><span class="pfx">£</span><input type="number" id="actual-input" value="815" min="0" step="1"></div>
+          </div>
+          <div class="igroup">
+            <label>Monthly income</label>
+            <div class="prefix-input"><span class="pfx">£</span><input type="number" id="income-input" value="5230" min="0" step="1"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="whatif-card">
+      <div class="whatif-title">🛒 What if I buy this?</div>
+      <div class="whatif-row">
+        <span>If I spend</span>
+        <div class="prefix-input"><span class="pfx">£</span><input type="number" id="wi-amount" value="0" min="0" step="1" style="width:90px;"></div>
+        <span>— what happens to my daily limit?</span>
+      </div>
+      <div class="whatif-result">
+        <div class="wi-item"><div class="wi-label">Balance after</div><div class="wi-val" id="wi-after-bal">£815</div></div>
+        <div class="wi-item"><div class="wi-label">New daily limit</div><div class="wi-val amber" id="wi-new-daily">—</div></div>
+        <div class="wi-item"><div class="wi-label">Change per day</div><div class="wi-val" id="wi-diff">—</div></div>
+      </div>
+    </div>
+
+    <div class="sec-label" style="margin-bottom:0.75rem;">Your pots</div>
+    <div class="pots-grid">
+      <div class="pot savings">
+        <div class="pot-top"><span class="pot-label">Cash savings</span><span class="pot-tag tag-sav">Savings</span></div>
+        <div class="pot-value" id="sav-display">£2,000</div>
+        <div class="pot-input-wrap"><span class="pot-pfx">£</span><input type="number" id="sav-input" value="2000" min="0" step="1"></div>
+      </div>
+      <div class="pot shares">
+        <div class="pot-top"><span class="pot-label">Investment portfolio</span><span class="pot-tag tag-sh">Shares</span></div>
+        <div class="pot-value" id="sh-display">£1,200</div>
+        <div class="pot-input-wrap"><span class="pot-pfx">£</span><input type="number" id="sh-input" value="1200" min="0" step="1"></div>
+      </div>
+      <div class="pot gen">
+        <div class="pot-top"><span class="pot-label">Genesis 21:34 · 7yr</span><span class="pot-tag tag-gen">Gen 21:34</span></div>
+        <div class="pot-value" id="gen-display">£4,700</div>
+        <div class="pot-input-wrap"><span class="pot-pfx">£</span><input type="number" id="gen-input" value="4700" min="0" step="1"></div>
+        <div class="pot-note">Touch-free for 7 years</div>
+      </div>
+    </div>
+
+    <div class="sec-label" style="margin-bottom:0.75rem;">Monthly budget</div>
+    <div class="budget-grid">
+      <div class="bsec">
+        <div class="bsec-head"><span class="bsec-title">🔒 Fixed costs</span><span class="bsec-total" id="fixed-total">—</span></div>
+        <div id="fixed-rows"></div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:12px;">
+        <div class="bsec">
+          <div class="bsec-head"><span class="bsec-title">🌱 Savings &amp; commitments</span><span class="bsec-total" id="save-total">—</span></div>
+          <div id="save-rows"></div>
+        </div>
+        <div class="bsec">
+          <div class="bsec-head"><span class="bsec-title">🔄 Variable costs</span><span class="bsec-total" id="var-total">—</span></div>
+          <div id="var-rows"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="add-row-section">
+      <div class="add-row-head"><span class="add-row-title">➕ Add a cost or commitment</span></div>
+      <div class="add-form">
+        <input type="text" id="add-name" placeholder="Description e.g. Netflix" maxlength="40">
+        <div class="brow-inp"><span class="brow-pfx">£</span><input type="number" id="add-amount" value="" min="0" step="1" style="width:80px;height:30px;font-size:12px;border-radius:0 5px 5px 0;"></div>
+        <select class="add-select" id="add-category">
+          <option value="fixed">Fixed cost</option>
+          <option value="save">Savings &amp; commitments</option>
+          <option value="var">Variable cost</option>
+        </select>
+        <button class="add-btn" id="add-btn">Add</button>
+      </div>
+      <div id="custom-rows"></div>
+    </div>
+
+    <div class="monthbar-card">
+      <div class="monthbar-top">
+        <div class="monthbar-heading">% of £<span id="income-lbl">5,230</span> monthly income allocated</div>
+        <div class="monthbar-pct" id="alloc-pct">—%</div>
+      </div>
+      <div class="stacked" id="stacked-bar"></div>
+      <div class="seg-labels">
+        <span class="seg-lbl" id="lbl-fixed">Fixed</span>
+        <span class="seg-lbl" id="lbl-save">Savings</span>
+        <span class="seg-lbl" id="lbl-var">Variable</span>
+        <span class="seg-lbl" id="lbl-free">Free</span>
+      </div>
+    </div>
+
+    <div class="summary-card">
+      <div class="sec-label">Monthly summary</div>
+      <div class="sumrow">
+        <div class="sitem"><div class="sitem-label">Income</div><div class="sitem-val gold" id="s-income">—</div></div>
+        <div class="sitem"><div class="sitem-label">Fixed out</div><div class="sitem-val red" id="s-fixed">—</div></div>
+        <div class="sitem"><div class="sitem-label">Savings out</div><div class="sitem-val green" id="s-save">—</div></div>
+        <div class="sitem"><div class="sitem-label">Variable out</div><div class="sitem-val amber" id="s-var">—</div></div>
+        <div class="sitem"><div class="sitem-label">Calculated free</div><div class="sitem-val" id="s-remain">—</div></div>
+        <div class="sitem"><div class="sitem-label">Actual balance</div><div class="sitem-val purple" id="s-actual">£815</div></div>
+      </div>
+      <div class="divider"></div>
+      <div class="compare-row">
+        <span class="compare-label">Calculated free cash vs actual balance</span>
+        <div class="compare-vals">
+          <span class="cv-dim">Calculated: <span id="cmp-calc">—</span></span>
+          <span class="cv-strong">Actual: <span id="cmp-actual">£815</span></span>
+        </div>
+      </div>
+      <div class="compare-row">
+        <span class="compare-label">Difference (actual − calculated)</span>
+        <span class="cv-strong" id="cmp-diff">—</span>
+      </div>
+      <div class="chart-wrap">
+        <canvas id="budgetChart" role="img" aria-label="Doughnut chart showing monthly budget allocation">Monthly budget breakdown.</canvas>
+      </div>
+      <div class="legend" id="chart-legend"></div>
+    </div>
+
+  </div>
+
+  <!-- ═══ TAB 2: GROCERIES ═══ -->
+  <div id="tab-groceries" class="tab-panel">
+
+    <div class="grocery-header">
+      <div class="sec-label" style="margin-bottom:0;flex:1;">Grocery tracker</div>
+      <div class="grocery-stats">
+        <div class="gstat"><div class="gstat-label">Items tracked</div><div class="gstat-val" id="g-total-items">19</div></div>
+        <div class="gstat"><div class="gstat-label">Total units</div><div class="gstat-val" id="g-stock-total">—</div></div>
+        <div class="gstat"><div class="gstat-label">Spent (groceries)</div><div class="gstat-val amber" id="g-spent-stat">€0.00</div></div>
+      </div>
+    </div>
+
+    <div class="grocery-spend-banner">
+      <div>
+        <div class="gsb-label">🧾 Grocery spend — submits to variable costs (Tab 1)</div>
+        <div class="gsb-sub">Tap + when you buy an item. Hit "Submit shop" when done to lock it into your budget.</div>
+      </div>
+      <div class="gsb-right">
+        <div class="gsb-total" id="g-spend-total">€0.00</div>
+        <div class="gsb-note">= <span id="g-var-added">£0</span> added to variable costs</div>
+        <button class="submit-shop-btn" id="submit-shop-btn" style="margin-top:8px;">Submit shop</button>
+        <div class="submit-confirm" id="submit-confirm"></div>
+      </div>
+    </div>
+
+    <div class="grocery-table-wrap">
+      <div class="grocery-table-head">
+        <span class="gth">Item</span>
+        <span class="gth">Shop</span>
+        <span class="gth">Unit price</span>
+        <span class="gth">In stock</span>
+        <span class="gth">Spent</span>
+      </div>
+      <div id="grocery-rows"></div>
+    </div>
+
+    <div class="add-grocery-card">
+      <div class="add-grocery-title">➕ Add a grocery item</div>
+      <div class="add-grocery-form">
+        <input type="text" id="ag-name" placeholder="Item name" maxlength="40" style="flex:2;">
+        <input type="text" id="ag-shop" placeholder="Shop" maxlength="30" style="flex:1.5;">
+        <div style="display:flex;align-items:center;">
+          <span class="ag-pfx">€</span>
+          <input type="number" id="ag-price" placeholder="0.00" min="0" step="0.01" style="width:80px;border-radius:0 6px 6px 0;height:34px;font-size:13px;border-left:none;">
+        </div>
+        <button class="add-btn" id="ag-add-btn">Add item</button>
+      </div>
+    </div>
+
+    <div class="shopping-list-card">
+      <div class="shopping-list-title">🛍 Running low (2 or fewer)</div>
+      <div class="shopping-items" id="shopping-list"><span class="no-items">All stocked up!</span></div>
+    </div>
+
+  </div>
+
+  <!-- ═══ TAB 3: CAR ═══ -->
+  <div id="tab-car" class="tab-panel">
+
+    <div class="grocery-header">
+      <div class="sec-label" style="margin-bottom:0;flex:1;">Car expenses</div>
+      <div class="grocery-stats">
+        <div class="gstat"><div class="gstat-label">This session</div><div class="gstat-val amber" id="car-session-total">£0.00</div></div>
+        <div class="gstat"><div class="gstat-label">Submitted</div><div class="gstat-val green" id="car-submitted-total">£0.00</div></div>
+      </div>
+    </div>
+
+    <div class="car-widgets-grid">
+      <div class="car-widget-card">
+        <div class="cw-title">⛽ Petrol tank</div>
+        <div class="tank-visual">
+          <div class="tank-body">
+            <div class="tank-fill" id="tank-fill" style="height:50%"></div>
+          </div>
+          <div class="tank-labels">
+            <span class="tank-lbl">F</span>
+            <span class="tank-lbl" style="margin-top:auto;">E</span>
+          </div>
+        </div>
+        <div class="tank-pct-display" id="tank-pct-display">50%</div>
+        <label class="cw-label">Tank level</label>
+        <input type="range" id="tank-level" min="0" max="100" value="50" step="5" style="width:100%;margin:4px 0 10px;accent-color:var(--gold);cursor:pointer;">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <div class="igroup">
+            <label class="cw-label">Litres filled</label>
+            <div style="display:flex;align-items:center;">
+              <span class="cw-pfx">L</span>
+              <input type="number" id="tank-litres" value="" placeholder="0" min="0" step="0.5" style="height:32px;font-size:13px;width:80px;">
+            </div>
+          </div>
+          <div class="igroup">
+            <label class="cw-label">Cost (£)</label>
+            <div style="display:flex;align-items:center;">
+              <span class="cw-pfx">£</span>
+              <input type="number" id="tank-cost" value="" placeholder="0.00" min="0" step="0.01" style="height:32px;font-size:13px;width:80px;">
+            </div>
+          </div>
+        </div>
+        <div class="tank-fill-history" id="tank-fill-history"></div>
+      </div>
+      <div class="car-widget-card">
+        <div class="cw-title">🛡 Car insurance</div>
+        <div class="cw-label" style="margin-bottom:4px;">Monthly premium (£)</div>
+        <div style="display:flex;align-items:center;margin-bottom:10px;">
+          <span class="cw-pfx">£</span>
+          <input type="number" id="car-insurance-input" value="" placeholder="0" min="0" step="1" style="height:32px;font-size:13px;width:100%;border-radius:0 6px 6px 0;">
+        </div>
+        <div class="cw-label" style="margin-bottom:4px;">Provider</div>
+        <input type="text" id="car-insurance-provider" placeholder="e.g. Admiral" maxlength="40"
+          style="width:100%;background:var(--surface);border:1px solid var(--border2);color:var(--text);font-family:var(--font-body);font-size:13px;padding:0 10px;height:32px;border-radius:var(--radius);outline:none;margin-bottom:10px;">
+        <div class="cw-label" style="margin-bottom:4px;">Renewal date</div>
+        <input type="date" id="car-insurance-renewal"
+          style="width:100%;background:var(--surface);border:1px solid var(--border2);color:var(--text);font-family:var(--font-mono);font-size:13px;padding:0 10px;height:32px;border-radius:var(--radius);outline:none;margin-bottom:6px;">
+        <div class="insurance-note" id="insurance-renewal-note"></div>
+        <div class="cw-note">Premium submits to variable costs via button below</div>
+      </div>
+    </div>
+
+    <div class="grocery-spend-banner">
+      <div>
+        <div class="gsb-label">🚗 Car spend — submits to variable costs (Tab 1)</div>
+        <div class="gsb-sub">Log expenses below. Hit "Submit" when done to lock into your budget.</div>
+      </div>
+      <div class="gsb-right">
+        <div class="gsb-total" id="car-spend-total">£0.00</div>
+        <div class="gsb-note">= <span id="car-var-added">£0</span> added to variable costs</div>
+        <button class="submit-shop-btn" id="submit-car-btn" style="margin-top:8px;">Submit car expenses</button>
+        <div class="submit-confirm" id="submit-car-confirm"></div>
+      </div>
+    </div>
+
+    <div class="grocery-table-wrap">
+      <div class="car-table-head">
+        <span class="gth">Category</span>
+        <span class="gth">Description</span>
+        <span class="gth">Amount (£)</span>
+        <span class="gth">Date</span>
+        <span class="gth"></span>
+      </div>
+      <div id="car-expense-rows"><div style="padding:1rem;font-size:13px;color:var(--text3);font-style:italic;">No expenses logged yet.</div></div>
+    </div>
+
+    <div class="add-grocery-card">
+      <div class="add-grocery-title">➕ Log a car expense</div>
+      <div class="add-grocery-form">
+        <select class="add-select" id="car-category" style="height:34px;flex:1.5;">
+          <option value="Car wash">Car wash</option>
+          <option value="Parking fine">Parking fine</option>
+          <option value="Parking ticket">Parking ticket</option>
+          <option value="Petrol">Petrol</option>
+        </select>
+        <input type="text" id="car-desc" placeholder="Notes (optional)" maxlength="50" style="flex:2;">
+        <div style="display:flex;align-items:center;">
+          <span class="ag-pfx">£</span>
+          <input type="number" id="car-amount" placeholder="0.00" min="0" step="0.01" style="width:90px;border-radius:0 6px 6px 0;height:34px;font-size:13px;border-left:none;">
+        </div>
+        <button class="add-btn" id="car-add-btn">Add</button>
+      </div>
+    </div>
+
+  </div>
+
+  <footer class="footer">Lion in the Street · All values in £ · Euros converted at 0.855 · Updates live as you type</footer>
+</div>
+
+<script>
+const EUR=0.855;
+const fmt=n=>'£'+Math.round(n).toLocaleString('en-GB');
+const fmtRaw=n=>Math.round(n).toLocaleString('en-GB');
+let submittedGroceryGbp=0;
+let submittedCarGbp=0;
+
+/* ── TAB SWITCHING ── */
+document.querySelectorAll('.tab-btn').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+    document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('tab-'+btn.dataset.tab).classList.add('active');
+  });
+});
+
+/* ── BUDGET DATA ── */
+const fixedItems=[
+  {name:'Tithe (10% of income)',val:523},
+  {name:'Child support',val:333},
+  {name:'Rent',val:1800},
+  {name:'Internet (€54)',val:Math.round(54*EUR)},
+  {name:'Water (€20)',val:Math.round(20*EUR)},
+  {name:'Gas (€47)',val:Math.round(47*EUR)},
+  {name:'Phone (€15)',val:Math.round(15*EUR)},
+];
+const saveItems=[
+  {name:'Genesis 21:34 (20%/mo)',val:980},
+  {name:'Shares top-up',val:100},
+];
+const varItems=[
+  {name:'Petrol (€250)',val:Math.round(250*EUR)},
+  {name:'Food & drink (€600)',val:Math.round(600*EUR)},
+];
+
+function renderRows(id,items){
+  items.sort((a,b)=>b.val-a.val);
+  const el=document.getElementById(id);
+  el.innerHTML='';
+  items.forEach((item,i)=>{
+    const r=document.createElement('div');
+    r.className='brow';
+    r.innerHTML=`<span class="brow-name">${item.name}</span>
+      <div class="brow-inp"><span class="brow-pfx">£</span>
+      <input type="number" data-group="${id}" data-idx="${i}" value="${item.val}" min="0" step="1"></div>`;
+    el.appendChild(r);
+  });
+}
+
+function rerenderSorted(){
+  ['fixed-rows','save-rows','var-rows'].forEach(id=>{
+    const items=id==='fixed-rows'?fixedItems:id==='save-rows'?saveItems:varItems;
+    document.querySelectorAll(`[data-group="${id}"]`).forEach((inp,i)=>{items[i].val=parseFloat(inp.value)||0;});
+    renderRows(id,items);
+  });
+}
+
+function getNextPayday(){
+  const now=new Date();
+  const y=now.getFullYear();
+  const m=now.getMonth();
+  function lastFridayOf(yr,mo){
+    const last=new Date(yr,mo+1,0);
+    const dow=last.getDay();
+    const diff=(dow>=5)?(dow-5):(dow+2);
+    last.setDate(last.getDate()-diff);
+    return last;
+  }
+  let candidate=lastFridayOf(y,m);
+  const todayMidnight=new Date(y,m,now.getDate());
+  if(candidate<=todayMidnight){
+    if(m===11) candidate=lastFridayOf(y+1,0);
+    else candidate=lastFridayOf(y,m+1);
+  }
+  return candidate;
+}
+
+let budgetChart=null;
+
+function recalc(){
+  const income=parseFloat(document.getElementById('income-input').value)||0;
+  const actual=parseFloat(document.getElementById('actual-input').value)||0;
+  document.getElementById('income-lbl').textContent=fmtRaw(income);
+  let ft=0,st=0,vt=0;
+  document.querySelectorAll('[data-group="fixed-rows"]').forEach((inp,i)=>{fixedItems[i].val=parseFloat(inp.value)||0;ft+=fixedItems[i].val;});
+  document.querySelectorAll('[data-group="save-rows"]').forEach((inp,i)=>{saveItems[i].val=parseFloat(inp.value)||0;st+=saveItems[i].val;});
+  document.querySelectorAll('[data-group="var-rows"]').forEach((inp,i)=>{varItems[i].val=parseFloat(inp.value)||0;vt+=varItems[i].val;});
+  document.querySelectorAll('[data-group="custom-fixed"]').forEach(inp=>{ft+=parseFloat(inp.value)||0;});
+  document.querySelectorAll('[data-group="custom-save"]').forEach(inp=>{st+=parseFloat(inp.value)||0;});
+  document.querySelectorAll('[data-group="custom-var"]').forEach(inp=>{vt+=parseFloat(inp.value)||0;});
+  vt+=submittedGroceryGbp;
+  vt+=submittedCarGbp;
+  document.getElementById('fixed-total').textContent=fmt(ft);
+  document.getElementById('save-total').textContent=fmt(st);
+  document.getElementById('var-total').textContent=fmt(vt);
+  const calc=income-ft-st-vt;
+  document.getElementById('s-income').textContent=fmt(income);
+  document.getElementById('s-fixed').textContent=fmt(ft);
+  document.getElementById('s-save').textContent=fmt(st);
+  document.getElementById('s-var').textContent=fmt(vt);
+  const remEl=document.getElementById('s-remain');
+  remEl.textContent=fmt(calc);remEl.className='sitem-val '+(calc>=0?'green':'red');
+  document.getElementById('s-actual').textContent=fmt(actual);
+  document.getElementById('cmp-calc').textContent=fmt(calc);
+  document.getElementById('cmp-actual').textContent=fmt(actual);
+  const diff=actual-calc;
+  const diffEl=document.getElementById('cmp-diff');
+  diffEl.textContent=(diff>=0?'+':'')+fmt(diff);
+  diffEl.style.color=diff>=0?'var(--green)':'var(--red)';
+  const total=ft+st+vt;
+  const pct=income>0?Math.round(total/income*100):0;
+  document.getElementById('alloc-pct').textContent=pct+'%';
+  const fp=income>0?ft/income*100:0,sp=income>0?st/income*100:0,vp=income>0?vt/income*100:0,rp=Math.max(0,100-fp-sp-vp);
+  document.getElementById('stacked-bar').innerHTML=
+    `<div class="seg" style="flex:${fp};background:#C0392B;"></div>`+
+    `<div class="seg" style="flex:${sp};background:#2E7D52;"></div>`+
+    `<div class="seg" style="flex:${vp};background:#9A6B00;"></div>`+
+    `<div class="seg" style="flex:${rp};background:#E8E2D0;"></div>`;
+  document.getElementById('lbl-fixed').textContent='Fixed '+Math.round(fp)+'%';
+  document.getElementById('lbl-save').textContent='Savings '+Math.round(sp)+'%';
+  document.getElementById('lbl-var').textContent='Variable '+Math.round(vp)+'%';
+  document.getElementById('lbl-free').textContent='Free '+Math.round(rp)+'%';
+  updatePayday(actual,income);
+  updateWhatIf(actual);
+  updateChart(ft,st,vt);
+}
+
+function updatePayday(actual,income){
+  const payday=getNextPayday();
+  const now=new Date();
+  const todayMidnight=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+  const days=Math.round((payday-todayMidnight)/86400000);
+  document.getElementById('timer-days').textContent=days;
+  document.getElementById('payday-date-str').textContent=payday.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+  const daysInMonth=new Date(now.getFullYear(),now.getMonth()+1,0).getDate();
+  const elapsed=now.getDate();
+  const circumference=2*Math.PI*92;
+  const progress=1-(elapsed/daysInMonth);
+  document.getElementById('ring-circle').setAttribute('stroke-dasharray',circumference.toFixed(1));
+  document.getElementById('ring-circle').setAttribute('stroke-dashoffset',(circumference*(1-progress)).toFixed(1));
+  const perDay=days>0?actual/days:actual;
+  document.getElementById('per-day').textContent='£'+perDay.toFixed(2);
+  document.getElementById('balance-display').textContent=fmt(actual);
+  const usedPct=income>0?Math.min(100,Math.round(((income-actual)/income)*100)):0;
+  const bar=document.getElementById('prog-bar');
+  bar.style.width=usedPct+'%';
+  bar.style.background=usedPct>80?'#C0392B':usedPct>55?'#9A6B00':'#2E7D52';
+}
+
+function updateWhatIf(actual){
+  const spend=parseFloat(document.getElementById('wi-amount').value)||0;
+  const payday=getNextPayday();const now=new Date();
+  const days=Math.ceil((payday-now)/86400000);
+  const afterBal=actual-spend;
+  const newDaily=days>0?afterBal/days:afterBal;
+  const currentDaily=days>0?actual/days:actual;
+  const diff=newDaily-currentDaily;
+  const afterEl=document.getElementById('wi-after-bal');
+  afterEl.textContent=fmt(afterBal);afterEl.className='wi-val '+(afterBal>=0?'green':'red');
+  document.getElementById('wi-new-daily').textContent='£'+Math.max(0,newDaily).toFixed(2);
+  const diffEl=document.getElementById('wi-diff');
+  diffEl.textContent=(diff>=0?'+':'')+'£'+diff.toFixed(2)+'/day';
+  diffEl.className='wi-val '+(diff>=0?'green':'red');
+}
+
+function updatePots(){
+  [['sav','sav-display'],['sh','sh-display'],['gen','gen-display']].forEach(([id,disp])=>{
+    document.getElementById(disp).textContent=fmt(parseFloat(document.getElementById(id+'-input').value)||0);
+  });
+}
+
+function updateChart(ft,st,vt){
+  const data=[ft,st,vt];
+  const labels=['Fixed costs','Savings','Variable'];
+  const colors=['#C0392B','#2E7D52','#9A6B00'];
+  if(!budgetChart){
+    const ctx=document.getElementById('budgetChart').getContext('2d');
+    budgetChart=new Chart(ctx,{type:'doughnut',data:{labels,datasets:[{data,backgroundColor:colors,borderWidth:0,hoverOffset:8}]},options:{responsive:true,maintainAspectRatio:false,cutout:'64%',plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>' '+fmt(c.parsed)}}}}});
+  } else {
+    budgetChart.data.datasets[0].data=data;budgetChart.update('none');
+  }
+  document.getElementById('chart-legend').innerHTML=labels.map((l,i)=>`<span class="legend-item"><span class="legend-dot" style="background:${colors[i]}"></span>${l}: ${fmt(data[i])}</span>`).join('');
+}
+
+/* ── GROCERY DATA ── */
+const groceries=[
+  {name:'Apples',       shop:'Albert Heijn', price:2.49, stock:3, spent:0},
+  {name:'Bananas',      shop:'Albert Heijn', price:1.29, stock:4, spent:0},
+  {name:'Bread',        shop:'Albert Heijn', price:2.19, stock:2, spent:0},
+  {name:'Cheerios',     shop:'Albert Heijn', price:3.49, stock:2, spent:0},
+  {name:'Chicken',      shop:'Albert Heijn', price:6.99, stock:1, spent:0},
+  {name:'Crackers',     shop:'Albert Heijn', price:1.89, stock:3, spent:0},
+  {name:'Free range eggs',shop:'Albert Heijn',price:3.29,stock:6,spent:0},
+  {name:'Greek yoghurt',shop:'Albert Heijn', price:1.99, stock:2, spent:0},
+  {name:'Kitchen roll', shop:'Albert Heijn', price:2.49, stock:2, spent:0},
+  {name:'Mackerel',     shop:'Aldi',         price:1.29, stock:4, spent:0},
+  {name:'Milk',         shop:'Albert Heijn', price:1.09, stock:3, spent:0},
+  {name:'Mince',        shop:'Albert Heijn', price:5.49, stock:1, spent:0},
+  {name:'Salmon',       shop:'Albert Heijn', price:4.99, stock:2, spent:0},
+  {name:'Sardines',     shop:'Aldi',         price:0.99, stock:5, spent:0},
+  {name:'Sparkling water (San Pellegrino)',shop:'Albert Heijn',price:1.79,stock:6,spent:0},
+  {name:'Toilet paper', shop:'Albert Heijn', price:3.99, stock:3, spent:0},
+  {name:'Tuna',         shop:'Aldi',         price:0.89, stock:5, spent:0},
+  {name:'Vanilla milk', shop:'Albert Heijn', price:1.49, stock:2, spent:0},
+  {name:'Water',        shop:'Albert Heijn', price:0.89, stock:4, spent:0},
+];
+
+const LOW_THRESHOLD=2;
+
+function grocerySpendTotal(){
+  return groceries.reduce((s,g)=>s+g.spent,0);
+}
+
+function syncGroceryToVar(){
+  const totalEur=grocerySpendTotal();
+  const totalGbp=totalEur*EUR;
+  document.getElementById('g-spend-total').textContent='€'+totalEur.toFixed(2);
+  document.getElementById('g-spent-stat').textContent='€'+totalEur.toFixed(2);
+  document.getElementById('g-var-added').textContent=fmt(totalGbp);
+}
+
+document.getElementById('submit-shop-btn').addEventListener('click',()=>{
+  const totalEur=grocerySpendTotal();
+  if(totalEur===0)return;
+  submittedGroceryGbp=totalEur*EUR;
+  syncGroceryToVar();
+  recalc();
+  const btn=document.getElementById('submit-shop-btn');
+  btn.textContent='Submitted ✓';
+  btn.disabled=true;
+  document.getElementById('submit-confirm').textContent=fmt(submittedGroceryGbp)+' added to variable costs on Tab 1';
+  setTimeout(()=>{btn.textContent='Submit shop';btn.disabled=false;},4000);
+});
+
+function renderGroceries(){
+  const el=document.getElementById('grocery-rows');
+  el.innerHTML='';
+  let stockTotal=0;
+  groceries.forEach((item,i)=>{
+    stockTotal+=item.stock;
+    const isLow=item.stock<=LOW_THRESHOLD;
+    const row=document.createElement('div');
+    row.className='grocery-row';
+    row.id='grow-'+i;
+    row.innerHTML=`
+      <span class="g-name">${item.name}</span>
+      <input class="g-editable" data-gi="${i}" data-field="shop" value="${item.shop}">
+      <div style="display:flex;align-items:center;gap:2px;">
+        <span style="font-size:11px;color:var(--text3);font-family:var(--font-mono);">€</span>
+        <input class="g-editable" type="number" data-gi="${i}" data-field="price" value="${item.price.toFixed(2)}" min="0" step="0.01" style="width:52px;-moz-appearance:textfield;">
+        <style>.g-editable[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;}</style>
+      </div>
+      <div class="g-stock-wrap">
+        <button class="g-stock-btn" data-i="${i}" data-d="-1" title="Used one">−</button>
+        <span class="g-stock-num" id="stock-${i}" style="${isLow?'color:var(--red)':''}">${item.stock}</span>
+        <button class="g-stock-btn" data-i="${i}" data-d="1" title="Bought one">+</button>
+      </div>
+      <span class="g-spent-cell" id="gspent-${i}">${item.spent>0?'€'+item.spent.toFixed(2):'—'}</span>`;
+    el.appendChild(row);
+  });
+  document.getElementById('g-total-items').textContent=groceries.length;
+  document.getElementById('g-stock-total').textContent=stockTotal;
+  updateShoppingList();
+}
+
+function updateShoppingList(){
+  const lowItems=groceries.filter(g=>g.stock<=LOW_THRESHOLD);
+  const el=document.getElementById('shopping-list');
+  el.innerHTML=lowItems.length===0
+    ?'<span class="no-items">All stocked up!</span>'
+    :lowItems.map(g=>`<span class="shopping-chip">${g.name} (${g.stock} left)</span>`).join('');
+}
+
+document.getElementById('grocery-rows').addEventListener('click',e=>{
+  const btn=e.target.closest('[data-d]');
+  if(!btn)return;
+  const i=parseInt(btn.dataset.i);
+  const d=parseInt(btn.dataset.d);
+  if(d===1){
+    groceries[i].stock+=1;
+    groceries[i].spent=parseFloat((groceries[i].spent+groceries[i].price).toFixed(2));
+  } else {
+    if(groceries[i].stock===0)return;
+    groceries[i].stock-=1;
+    groceries[i].spent=parseFloat(Math.max(0,groceries[i].spent-groceries[i].price).toFixed(2));
+  }
+  renderGroceries();
+  syncGroceryToVar();
+});
+
+document.getElementById('grocery-rows').addEventListener('input',e=>{
+  const gi=e.target.dataset.gi;
+  const field=e.target.dataset.field;
+  if(gi===undefined||!field)return;
+  const i=parseInt(gi);
+  if(field==='shop') groceries[i].shop=e.target.value;
+  else if(field==='price') groceries[i].price=parseFloat(e.target.value)||0;
+});
+
+document.getElementById('ag-add-btn').addEventListener('click',()=>{
+  const name=document.getElementById('ag-name').value.trim();
+  const shop=document.getElementById('ag-shop').value.trim()||'—';
+  const price=parseFloat(document.getElementById('ag-price').value)||0;
+  if(!name)return;
+  groceries.push({name,shop,price,stock:0,spent:0});
+  document.getElementById('ag-name').value='';
+  document.getElementById('ag-shop').value='';
+  document.getElementById('ag-price').value='';
+  renderGroceries();
+  syncGroceryToVar();
+});
+
+/* ── INIT ── */
+document.getElementById('header-date').textContent=new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+renderRows('fixed-rows',fixedItems);
+renderRows('save-rows',saveItems);
+renderRows('var-rows',varItems);
+recalc();
+updatePots();
+renderGroceries();
+syncGroceryToVar();
+updatePayday(815,5230);
+
+/* ── ADD CUSTOM ROW ── */
+let customCount=0;
+document.getElementById('add-btn').addEventListener('click',()=>{
+  const name=document.getElementById('add-name').value.trim();
+  const amount=parseFloat(document.getElementById('add-amount').value)||0;
+  const cat=document.getElementById('add-category').value;
+  if(!name)return;
+  const groupMap={fixed:'custom-fixed',save:'custom-save',var:'custom-var'};
+  const labelMap={fixed:'fixed cost',save:'savings',var:'variable'};
+  const colorMap={fixed:'var(--red-bg)',save:'var(--green-bg)',var:'var(--amber-bg)'};
+  const id='custom-'+(++customCount);
+  const row=document.createElement('div');
+  row.className='brow';row.id='row-'+id;
+  row.style.background=colorMap[cat];
+  row.innerHTML=`<span class="brow-name">${name} <span style="font-size:10px;color:var(--text3);font-style:italic;">(${labelMap[cat]})</span></span>
+    <div style="display:flex;align-items:center;gap:6px;">
+      <div class="brow-inp"><span class="brow-pfx">£</span>
+      <input type="number" data-group="${groupMap[cat]}" value="${amount}" min="0" step="1" style="height:26px;font-size:12px;width:76px;border-radius:0 5px 5px 0;padding:0 6px;text-align:right;"></div>
+      <button onclick="document.getElementById('row-${id}').remove();recalc();" style="background:none;border:none;cursor:pointer;color:var(--text3);font-size:18px;line-height:1;padding:0 4px;">×</button>
+    </div>`;
+  document.getElementById('custom-rows').appendChild(row);
+  document.getElementById('add-name').value='';
+  document.getElementById('add-amount').value='';
+  recalc();
+});
+
+document.getElementById('income-input').addEventListener('input',recalc);
+document.getElementById('actual-input').addEventListener('input',recalc);
+document.getElementById('wi-amount').addEventListener('input',()=>updateWhatIf(parseFloat(document.getElementById('actual-input').value)||0));
+document.addEventListener('input',e=>{
+  if(e.target.dataset.group&&['fixed-rows','save-rows','var-rows'].includes(e.target.dataset.group)){rerenderSorted();}
+  if(e.target.dataset.group)recalc();
+});
+['sav','sh','gen'].forEach(id=>document.getElementById(id+'-input').addEventListener('input',updatePots));
+
+/* ── PETROL TANK ── */
+const tankLevel=document.getElementById('tank-level');
+const tankFill=document.getElementById('tank-fill');
+const tankPctDisplay=document.getElementById('tank-pct-display');
+const fillHistory=[];
+
+tankLevel.addEventListener('input',()=>{
+  const pct=parseInt(tankLevel.value);
+  tankFill.style.height=pct+'%';
+  tankFill.style.background=pct<=20?'var(--red)':pct<=40?'var(--amber)':'var(--amber)';
+  tankPctDisplay.textContent=pct+'%';
+  tankPctDisplay.style.color=pct<=20?'var(--red)':'var(--amber)';
+});
+
+document.getElementById('tank-cost').addEventListener('change',()=>{
+  const litres=parseFloat(document.getElementById('tank-litres').value)||0;
+  const cost=parseFloat(document.getElementById('tank-cost').value)||0;
+  if(litres>0&&cost>0){
+    const entry={litres,cost,date:new Date().toLocaleDateString('en-GB',{day:'numeric',month:'short'})};
+    fillHistory.unshift(entry);
+    if(fillHistory.length>5)fillHistory.pop();
+    renderFillHistory();
+  }
+});
+
+function renderFillHistory(){
+  const el=document.getElementById('tank-fill-history');
+  if(fillHistory.length===0){el.innerHTML='';return;}
+  el.innerHTML='<div style="font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:4px;">Recent fills</div>'+
+    fillHistory.map(e=>`<div class="fill-entry"><span>${e.date}</span><span>${e.litres}L</span><span style="font-family:var(--font-mono);">£${e.cost.toFixed(2)}</span></div>`).join('');
+}
+
+const carExpenses=[];
+const catBadge={'Car wash':'badge-wash','Parking fine':'badge-fine','Parking ticket':'badge-ticket','Petrol':'badge-petrol'};
+
+document.getElementById('submit-car-btn').addEventListener('click',()=>{
+  const expTotal=carExpenses.reduce((s,e)=>s+e.amount,0);
+  const insurance=parseFloat(document.getElementById('car-insurance-input').value)||0;
+  const total=expTotal+insurance;
+  if(total===0)return;
+  submittedCarGbp=total;
+  document.getElementById('car-submitted-total').textContent='£'+total.toFixed(2);
+  document.getElementById('car-var-added').textContent=fmt(submittedCarGbp);
+  recalc();
+  const btn=document.getElementById('submit-car-btn');
+  btn.textContent='Submitted ✓';btn.disabled=true;
+  document.getElementById('submit-car-confirm').textContent=fmt(submittedCarGbp)+' added to variable costs on Tab 1';
+  setTimeout(()=>{btn.textContent='Submit car expenses';btn.disabled=false;},4000);
+});
+
+document.getElementById('car-insurance-renewal').addEventListener('change',()=>{
+  const val=document.getElementById('car-insurance-renewal').value;
+  if(!val)return;
+  const renewal=new Date(val);const now=new Date();
+  const days=Math.ceil((renewal-now)/86400000);
+  const note=document.getElementById('insurance-renewal-note');
+  if(days<0) note.textContent='Renewal was '+Math.abs(days)+' days ago — check your policy!';
+  else if(days<=30) note.textContent='Renewal in '+days+' days — coming up soon!';
+  else note.textContent='Renewal in '+days+' days';
+  note.style.color=days<=30?'var(--red)':'var(--text3)';
+});
+
+function renderCarExpenses(){
+  const el=document.getElementById('car-expense-rows');
+  const sorted=[...carExpenses].sort((a,b)=>a.cat.localeCompare(b.cat));
+  if(sorted.length===0){
+    el.innerHTML='<div style="padding:1rem;font-size:13px;color:var(--text3);font-style:italic;">No expenses logged yet.</div>';
+  } else {
+    el.innerHTML=sorted.map(e=>`
+      <div class="car-expense-row">
+        <span class="car-cat-badge ${catBadge[e.cat]||'badge-ticket'}">${e.cat}</span>
+        <span style="font-size:13px;color:var(--text2);">${e.desc||'—'}</span>
+        <span style="font-family:var(--font-mono);font-size:13px;">£${e.amount.toFixed(2)}</span>
+        <span style="font-size:11px;color:var(--text3);">${e.date}</span>
+        <button class="car-remove-btn" data-ci="${e.id}">×</button>
+      </div>`).join('');
+  }
+  const total=carExpenses.reduce((s,e)=>s+e.amount,0);
+  const ins=parseFloat(document.getElementById('car-insurance-input').value)||0;
+  document.getElementById('car-session-total').textContent='£'+(total+ins).toFixed(2);
+  document.getElementById('car-spend-total').textContent='£'+(total+ins).toFixed(2);
+}
+
+let carCount=0;
+document.getElementById('car-add-btn').addEventListener('click',()=>{
+  const cat=document.getElementById('car-category').value;
+  const desc=document.getElementById('car-desc').value.trim();
+  const amount=parseFloat(document.getElementById('car-amount').value)||0;
+  if(amount<=0)return;
+  carExpenses.push({id:++carCount,cat,desc,amount,date:new Date().toLocaleDateString('en-GB',{day:'numeric',month:'short'})});
+  document.getElementById('car-desc').value='';
+  document.getElementById('car-amount').value='';
+  renderCarExpenses();
+});
+
+document.getElementById('car-expense-rows').addEventListener('click',e=>{
+  const btn=e.target.closest('[data-ci]');
+  if(!btn)return;
+  const id=parseInt(btn.dataset.ci);
+  const idx=carExpenses.findIndex(x=>x.id===id);
+  if(idx>-1)carExpenses.splice(idx,1);
+  renderCarExpenses();
+});
+
+document.getElementById('car-insurance-input').addEventListener('input',renderCarExpenses);
+</script>
+</body>
+</html>
