@@ -514,6 +514,8 @@ select.add-select{background:var(--surface);border:1px solid var(--border2);colo
           </div>
         </div>
         <div class="tank-fill-history" id="tank-fill-history"></div>
+        <button class="submit-shop-btn" id="submit-tank-btn" style="margin-top:10px;">Submit fill to variable costs</button>
+        <div class="submit-confirm" id="submit-tank-confirm"></div>
       </div>
       <div class="car-widget-card">
         <div class="cw-title">🛡 Car insurance</div>
@@ -533,19 +535,6 @@ select.add-select{background:var(--surface);border:1px solid var(--border2);colo
       </div>
     </div>
 
-    <div class="grocery-spend-banner">
-      <div>
-        <div class="gsb-label">🚗 Car spend — submits to variable costs (Tab 1)</div>
-        <div class="gsb-sub">Log expenses below. Hit "Submit" when done to lock into your budget.</div>
-      </div>
-      <div class="gsb-right">
-        <div class="gsb-total" id="car-spend-total">£0.00</div>
-        <div class="gsb-note">= <span id="car-var-added">£0</span> added to variable costs</div>
-        <button class="submit-shop-btn" id="submit-car-btn" style="margin-top:8px;">Submit car expenses</button>
-        <div class="submit-confirm" id="submit-car-confirm"></div>
-      </div>
-    </div>
-
     <div class="grocery-table-wrap">
       <div class="car-table-head">
         <span class="gth">Category</span>
@@ -555,6 +544,13 @@ select.add-select{background:var(--surface);border:1px solid var(--border2);colo
         <span class="gth"></span>
       </div>
       <div id="car-expense-rows"><div style="padding:1rem;font-size:13px;color:var(--text3);font-style:italic;">No expenses logged yet.</div></div>
+      <div style="display:flex;align-items:center;justify-content:space-between;padding:0.75rem 1rem;border-top:1px solid var(--border);background:var(--surface3);flex-wrap:wrap;gap:8px;">
+        <div style="font-size:13px;color:var(--text2);">Total: <span style="font-family:var(--font-mono);font-weight:500;color:var(--text);" id="car-spend-total">£0.00</span> &nbsp;→&nbsp; <span style="font-size:12px;color:var(--text3);" id="car-var-added">£0 added to variable costs</span></div>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <button class="submit-shop-btn" id="submit-car-btn" style="width:auto;padding:0 16px;">Submit to Tab 1</button>
+          <div class="submit-confirm" id="submit-car-confirm"></div>
+        </div>
+      </div>
     </div>
 
     <div class="add-grocery-card">
@@ -586,6 +582,7 @@ const fmt=n=>'£'+Math.round(n).toLocaleString('en-GB');
 const fmtRaw=n=>Math.round(n).toLocaleString('en-GB');
 let submittedGroceryGbp=0;
 let submittedCarGbp=0;
+let submittedTankGbp=0;
 
 /* ── TAB SWITCHING ── */
 document.querySelectorAll('.tab-btn').forEach(btn=>{
@@ -673,6 +670,7 @@ function recalc(){
   document.querySelectorAll('[data-group="custom-var"]').forEach(inp=>{vt+=parseFloat(inp.value)||0;});
   vt+=submittedGroceryGbp;
   vt+=submittedCarGbp;
+  vt+=submittedTankGbp;
   document.getElementById('fixed-total').textContent=fmt(ft);
   document.getElementById('save-total').textContent=fmt(st);
   document.getElementById('var-total').textContent=fmt(vt);
@@ -971,6 +969,17 @@ function renderFillHistory(){
     fillHistory.map(e=>`<div class="fill-entry"><span>${e.date}</span><span>${e.litres}L</span><span style="font-family:var(--font-mono);">£${e.cost.toFixed(2)}</span></div>`).join('');
 }
 
+document.getElementById('submit-tank-btn').addEventListener('click',()=>{
+  const cost=parseFloat(document.getElementById('tank-cost').value)||0;
+  if(cost===0)return;
+  submittedTankGbp+=cost;
+  recalc();
+  const btn=document.getElementById('submit-tank-btn');
+  btn.textContent='Submitted ✓';btn.disabled=true;
+  document.getElementById('submit-tank-confirm').textContent=fmt(cost)+' added to variable costs on Tab 1';
+  setTimeout(()=>{btn.textContent='Submit fill to variable costs';btn.disabled=false;},4000);
+});
+
 const carExpenses=[];
 const catBadge={'Car wash':'badge-wash','Parking fine':'badge-fine','Parking ticket':'badge-ticket','Petrol':'badge-petrol'};
 
@@ -1018,8 +1027,10 @@ function renderCarExpenses(){
   }
   const total=carExpenses.reduce((s,e)=>s+e.amount,0);
   const ins=parseFloat(document.getElementById('car-insurance-input').value)||0;
-  document.getElementById('car-session-total').textContent='£'+(total+ins).toFixed(2);
-  document.getElementById('car-spend-total').textContent='£'+(total+ins).toFixed(2);
+  const grand=total+ins;
+  document.getElementById('car-session-total').textContent='£'+grand.toFixed(2);
+  document.getElementById('car-spend-total').textContent='£'+grand.toFixed(2);
+  document.getElementById('car-var-added').textContent=fmt(submittedCarGbp)+' added to variable costs';
 }
 
 let carCount=0;
