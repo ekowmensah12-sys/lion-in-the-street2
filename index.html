@@ -9,7 +9,7 @@
 <meta name="theme-color" content="#B8860B">
 <link rel="apple-touch-icon" href="icon.png">
 <title>Lion</title>
-<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,400&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
@@ -31,15 +31,35 @@ html{font-size:16px;}
 body{font-family:var(--font-body);background:var(--surface2);color:var(--text);min-height:100vh;}
 .wrapper{max-width:1040px;margin:0 auto;padding:0 1.5rem 4rem;}
 
+/* PRIVACY */
+.lock-btn{background:var(--gold);color:#fff;border:1px solid var(--gold);border-radius:var(--radius);padding:6px 16px;font-size:13px;font-weight:500;cursor:pointer;display:flex;align-items:center;gap:5px;}
+.lock-btn:hover{background:var(--gold-light);}
+.priv-val,.priv-input{transition:filter 0.2s;}
+body.locked .priv-val{filter:blur(7px);user-select:none;pointer-events:none;}
+body.locked .priv-input{filter:blur(7px);user-select:none;pointer-events:none;}
+body.locked .brow-inp{filter:blur(7px);user-select:none;pointer-events:none;}
+body.locked .bsec-total{filter:blur(7px);user-select:none;pointer-events:none;}
+.pin-modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.45);z-index:200;align-items:center;justify-content:center;}
+.pin-modal.show{display:flex;}
+.pin-box{background:var(--surface);border-radius:var(--radius-lg);padding:2rem;text-align:center;box-shadow:0 8px 32px rgba(0,0,0,0.18);min-width:280px;}
+.po-icon{font-size:32px;margin-bottom:8px;}
+.po-title{font-size:15px;font-weight:500;color:var(--text);margin-bottom:4px;}
+.po-sub{font-size:12px;color:var(--text3);margin-bottom:16px;}
+.po-pin-row{display:flex;gap:8px;justify-content:center;}
+.po-pin{background:var(--surface3);border:1px solid var(--border2);border-radius:var(--radius);padding:0 12px;height:44px;font-family:var(--font-mono);font-size:22px;width:130px;text-align:center;outline:none;letter-spacing:0.3em;color:var(--text);}
+.po-pin:focus{border-color:var(--gold);}
+.po-btn{background:var(--gold);color:#fff;border:none;border-radius:var(--radius);height:44px;padding:0 18px;font-family:var(--font-body);font-size:13px;font-weight:500;cursor:pointer;}
+.po-btn:hover{background:var(--gold-light);}
+.po-error{font-size:12px;color:var(--red);margin-top:8px;min-height:16px;}
+
 /* HEADER */
 .header{display:flex;align-items:center;justify-content:space-between;padding:1.5rem 0 0;flex-wrap:wrap;gap:10px;}
 .logo{font-family:var(--font-display);font-size:32px;letter-spacing:0.04em;color:var(--gold);line-height:1;}
 .header-date{font-family:var(--font-mono);font-size:12px;color:var(--text3);}
 
-/* TAB NAV */
-.tab-nav{display:flex;gap:0;margin:1rem 0 1.75rem;border-bottom:1px solid var(--border2);}
+/* TABS */
+.tab-nav{display:flex;margin:1rem 0 1.75rem;border-bottom:1px solid var(--border2);}
 .tab-btn{background:none;border:none;border-bottom:2px solid transparent;padding:0.6rem 1.25rem;font-family:var(--font-body);font-size:14px;font-weight:500;color:var(--text3);cursor:pointer;margin-bottom:-1px;transition:color 0.15s,border-color 0.15s;}
-.tab-btn:hover{color:var(--text2);}
 .tab-btn.active{color:var(--gold);border-bottom-color:var(--gold);}
 .tab-panel{display:none;}
 .tab-panel.active{display:block;}
@@ -62,7 +82,6 @@ input[type=number]:focus{border-color:var(--gold);}
 .payday-next-label{font-size:12px;color:var(--text3);letter-spacing:0.08em;text-transform:uppercase;margin-bottom:4px;}
 .payday-date-str{font-size:16px;font-weight:500;color:var(--text2);margin-bottom:1.75rem;}
 .timer-ring-wrap{position:relative;width:210px;height:210px;margin:0 auto 1.75rem;}
-.timer-ring-wrap svg{display:block;}
 .timer-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;}
 .timer-days{font-family:var(--font-display);font-size:72px;color:var(--gold);line-height:1;letter-spacing:0.02em;}
 .timer-label{font-size:12px;color:var(--text3);letter-spacing:0.1em;text-transform:uppercase;margin-top:2px;}
@@ -92,6 +111,7 @@ input[type=number]:focus{border-color:var(--gold);}
 
 /* POTS */
 .pots-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:1.25rem;}
+@media(max-width:600px){.pots-grid,.budget-grid{grid-template-columns:1fr;}}
 .pot{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:1rem 1.1rem;}
 .pot-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;}
 .pot-tag{font-size:9px;letter-spacing:0.1em;text-transform:uppercase;font-weight:500;padding:2px 8px;border-radius:5px;}
@@ -110,7 +130,6 @@ input[type=number]:focus{border-color:var(--gold);}
 
 /* BUDGET */
 .budget-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:1.25rem;}
-@media(max-width:600px){.pots-grid,.budget-grid{grid-template-columns:1fr;}}
 .bsec{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);overflow:hidden;}
 .bsec-head{display:flex;align-items:center;justify-content:space-between;padding:0.7rem 1rem;border-bottom:1px solid var(--border);background:var(--surface3);}
 .bsec-title{font-size:10px;letter-spacing:0.12em;text-transform:uppercase;color:var(--text2);font-weight:500;}
@@ -166,85 +185,17 @@ select.add-select{background:var(--surface);border:1px solid var(--border2);colo
 .legend-item{display:flex;align-items:center;gap:5px;font-size:12px;color:var(--text3);}
 .legend-dot{width:10px;height:10px;border-radius:2px;flex-shrink:0;}
 
-/* ── GROCERY TAB ── */
-.grocery-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.25rem;flex-wrap:wrap;gap:10px;}
-.grocery-stats{display:flex;gap:12px;flex-wrap:wrap;}
-.gstat{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:0.6rem 1rem;text-align:center;}
-.gstat-label{font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:0.08em;}
-.gstat-val{font-family:var(--font-display);font-size:22px;color:var(--text);}
-.gstat-val.amber{color:var(--amber);}
-.gstat-val.green{color:var(--green);}
-.grocery-table-wrap{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);overflow:hidden;margin-bottom:1.25rem;}
-.grocery-table-head{display:grid;grid-template-columns:2fr 2fr 1fr 1fr 1fr;align-items:center;padding:0.6rem 1rem;background:var(--surface3);border-bottom:1px solid var(--border);gap:8px;}
-.gth{font-size:10px;letter-spacing:0.1em;text-transform:uppercase;color:var(--text3);font-weight:500;}
-.grocery-row{display:grid;grid-template-columns:2fr 2fr 1fr 1fr 1fr;align-items:center;padding:7px 1rem;border-bottom:1px solid rgba(0,0,0,0.04);gap:8px;}
-.grocery-row:last-child{border-bottom:none;}
-.grocery-row:hover{background:var(--surface3);}
-.g-name{font-size:13px;color:var(--text);font-weight:500;}
-.g-editable{font-family:var(--font-mono);font-size:12px;background:transparent;border:1px solid transparent;border-radius:5px;padding:2px 6px;color:var(--text2);width:100%;outline:none;transition:border-color 0.15s;}
-.g-editable:hover{border-color:var(--border);}
-.g-editable:focus{border-color:var(--gold);background:var(--surface);}
-.g-stock-wrap{display:flex;align-items:center;gap:4px;}
-.g-stock-btn{background:var(--surface3);border:1px solid var(--border);width:22px;height:22px;border-radius:5px;cursor:pointer;font-size:14px;line-height:1;display:flex;align-items:center;justify-content:center;color:var(--text2);}
-.g-stock-btn:hover{background:var(--border);}
-.g-stock-num{font-family:var(--font-mono);font-size:13px;font-weight:500;min-width:20px;text-align:center;color:var(--text);}
-.g-spent-cell{font-family:var(--font-mono);font-size:12px;color:var(--text2);}
-.add-grocery-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:1rem 1.25rem;margin-bottom:1.25rem;}
-.add-grocery-title{font-size:10px;letter-spacing:0.12em;text-transform:uppercase;color:var(--text2);font-weight:500;margin-bottom:0.75rem;}
-.add-grocery-form{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
-.add-grocery-form input[type=text]{background:var(--surface);border:1px solid var(--border2);color:var(--text);font-family:var(--font-body);font-size:13px;padding:0 10px;height:34px;border-radius:var(--radius);outline:none;}
-.add-grocery-form input[type=text]:focus{border-color:var(--gold);}
-.ag-pfx{background:var(--surface3);border:1px solid var(--border2);border-right:none;border-radius:6px 0 0 6px;padding:0 8px;height:34px;display:flex;align-items:center;font-family:var(--font-mono);font-size:13px;color:var(--gold);}
-.g-bought-inp{display:flex;align-items:center;gap:0;}
-.g-eur-pfx{background:var(--surface3);border:1px solid var(--border);border-right:none;border-radius:5px 0 0 5px;padding:0 5px;height:24px;font-size:11px;color:var(--gold);font-family:var(--font-mono);display:flex;align-items:center;}
-.g-bought-inp input{height:24px;font-size:12px;width:60px;border-radius:0 5px 5px 0;padding:0 5px;text-align:right;border:1px solid var(--border);border-left:none;background:var(--surface);color:var(--text);font-family:var(--font-mono);outline:none;-moz-appearance:textfield;}
-.g-bought-inp input::-webkit-inner-spin-button{-webkit-appearance:none;}
-.g-bought-inp input:focus{border-color:var(--gold);}
-.grocery-spend-banner{background:var(--gold-pale);border:1px solid var(--border2);border-radius:var(--radius-lg);padding:1rem 1.25rem;margin-bottom:1.25rem;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;}
-.gsb-label{font-size:13px;color:var(--amber);font-weight:500;}
-.gsb-total{font-family:var(--font-display);font-size:28px;color:var(--gold);}
-.gsb-sub{font-size:11px;color:var(--text3);margin-top:2px;}
-.gsb-right{text-align:right;}
-.gsb-note{font-size:11px;color:var(--text2);margin-top:4px;}
-.gsb-note span{font-weight:500;color:var(--green);}
+/* BODY TRACKER */
+.body-day-cell{background:var(--surface);padding:0.6rem 0.75rem;display:flex;flex-direction:column;gap:2px;}
+.body-day-num{font-size:10px;color:var(--text3);font-weight:500;}
+.body-day-val{font-family:var(--font-display);font-size:18px;color:var(--text);}
+.body-day-val.logged{color:var(--green);}
+.body-day-stone{font-size:10px;color:var(--text3);font-family:var(--font-mono);}
+.body-day-cell.today-cell{background:var(--gold-pale);}
 .submit-shop-btn{background:var(--green);color:#fff;border:none;border-radius:var(--radius);padding:0 16px;height:32px;font-family:var(--font-body);font-size:13px;font-weight:500;cursor:pointer;transition:background 0.15s;width:100%;}
 .submit-shop-btn:hover{background:#236640;}
 .submit-shop-btn:disabled{background:var(--text3);cursor:default;}
 .submit-confirm{font-size:11px;color:var(--green);margin-top:4px;text-align:right;min-height:14px;}
-.shopping-list-card{background:var(--gold-pale);border:1px solid var(--border2);border-radius:var(--radius-lg);padding:1.25rem;}
-.shopping-list-title{font-size:13px;font-weight:500;color:var(--amber);margin-bottom:0.75rem;}
-.shopping-items{display:flex;flex-wrap:wrap;gap:8px;}
-.shopping-chip{background:var(--surface);border:1px solid var(--border2);border-radius:20px;padding:4px 12px;font-size:12px;color:var(--text2);}
-.no-items{font-size:13px;color:var(--text3);font-style:italic;}
-
-/* ── CAR WIDGETS (Tab 1) ── */
-.car-widgets-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:1.25rem;}
-@media(max-width:600px){.car-widgets-grid{grid-template-columns:1fr;}}
-.car-widget-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:1.1rem;}
-.cw-title{font-size:13px;font-weight:500;color:var(--text);margin-bottom:0.75rem;}
-.cw-label{font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:0.06em;}
-.cw-pfx{background:var(--surface3);border:1px solid var(--border2);border-right:none;border-radius:6px 0 0 6px;padding:0 8px;height:32px;display:flex;align-items:center;font-family:var(--font-mono);font-size:12px;color:var(--gold);}
-.cw-note{font-size:10px;color:var(--text3);font-style:italic;margin-top:6px;}
-.insurance-note{font-size:11px;color:var(--amber);font-weight:500;margin-bottom:6px;min-height:16px;}
-.tank-visual{display:flex;align-items:stretch;gap:6px;height:80px;margin:0.5rem 0;}
-.tank-body{flex:1;background:var(--surface3);border:1px solid var(--border2);border-radius:6px;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;}
-.tank-fill{width:100%;background:var(--amber);transition:height 0.4s ease;}
-.tank-labels{display:flex;flex-direction:column;justify-content:space-between;font-size:10px;font-weight:500;color:var(--text3);font-family:var(--font-mono);}
-.tank-pct-display{font-family:var(--font-display);font-size:22px;color:var(--amber);text-align:center;margin-bottom:4px;}
-.tank-fill-history{margin-top:8px;font-size:11px;color:var(--text3);}
-.fill-entry{display:flex;justify-content:space-between;padding:3px 0;border-bottom:1px solid rgba(0,0,0,0.04);}
-/* CAR TABLE */
-.car-table-head{display:grid;grid-template-columns:1.5fr 2fr 1fr 1fr 32px;align-items:center;padding:0.6rem 1rem;background:var(--surface3);border-bottom:1px solid var(--border);gap:8px;}
-.car-expense-row{display:grid;grid-template-columns:1.5fr 2fr 1fr 1fr 32px;align-items:center;padding:7px 1rem;border-bottom:1px solid rgba(0,0,0,0.04);gap:8px;}
-.car-expense-row:last-child{border-bottom:none;}
-.car-expense-row:hover{background:var(--surface3);}
-.car-cat-badge{font-size:10px;padding:2px 8px;border-radius:5px;font-weight:500;white-space:nowrap;}
-.badge-wash{background:#E6F1FB;color:#185FA5;}
-.badge-fine{background:var(--red-bg);color:var(--red);}
-.badge-ticket{background:var(--amber-bg);color:var(--amber);}
-.badge-petrol{background:var(--green-bg);color:var(--green);}
-.car-remove-btn{background:none;border:none;cursor:pointer;color:var(--text3);font-size:16px;line-height:1;padding:0;text-align:center;}
-.car-remove-btn:hover{color:var(--red);}
 
 .footer{text-align:center;padding:1.5rem 0 0;font-size:11px;color:var(--text3);border-top:1px solid var(--border);letter-spacing:0.05em;}
 </style>
@@ -254,16 +205,18 @@ select.add-select{background:var(--surface);border:1px solid var(--border2);colo
 
   <header class="header">
     <div><div class="logo">🦁 Lion in the Street</div></div>
-    <div class="header-date" id="header-date">—</div>
+    <div style="display:flex;align-items:center;gap:10px;">
+      <div class="header-date" id="header-date">—</div>
+      <button class="lock-btn" id="lock-btn">🔓 Unlock</button>
+    </div>
   </header>
 
   <nav class="tab-nav">
     <button class="tab-btn active" data-tab="budget">💰 Budget</button>
-    <button class="tab-btn" data-tab="groceries">🛒 Groceries</button>
-    <button class="tab-btn" data-tab="car">🚗 Car</button>
+    <button class="tab-btn" data-tab="body">💪 Body</button>
   </nav>
 
-  <!-- ═══ TAB 1: BUDGET ═══ -->
+  <!-- TAB 1: BUDGET -->
   <div id="tab-budget" class="tab-panel active">
 
     <div class="payday-hero">
@@ -286,12 +239,12 @@ select.add-select{background:var(--surface);border:1px solid var(--border2);colo
         <div class="payday-stats">
           <div class="pstat">
             <div class="pstat-label">Balance now</div>
-            <div class="pstat-value green" id="balance-display">£815</div>
+            <div class="pstat-value green priv-val" id="balance-display">£815</div>
             <div class="pstat-sub">your actual pocket money</div>
           </div>
           <div class="pstat">
             <div class="pstat-label">Daily spend limit</div>
-            <div class="pstat-value amber" id="per-day">£—</div>
+            <div class="pstat-value amber priv-val" id="per-day">£—</div>
             <div class="pstat-sub">balance ÷ days to payday</div>
             <div class="prog-wrap"><div class="prog-fill" id="prog-bar" style="width:0%"></div></div>
           </div>
@@ -299,11 +252,11 @@ select.add-select{background:var(--surface);border:1px solid var(--border2);colo
         <div class="disp-input-row">
           <div class="igroup">
             <label>Current balance</label>
-            <div class="prefix-input"><span class="pfx">£</span><input type="number" id="actual-input" value="815" min="0" step="1"></div>
+            <div class="prefix-input priv-input"><span class="pfx">£</span><input type="number" id="actual-input" value="815" min="0" step="1"></div>
           </div>
           <div class="igroup">
             <label>Monthly income</label>
-            <div class="prefix-input"><span class="pfx">£</span><input type="number" id="income-input" value="5230" min="0" step="1"></div>
+            <div class="prefix-input priv-input"><span class="pfx">£</span><input type="number" id="income-input" value="5230" min="0" step="1"></div>
           </div>
         </div>
       </div>
@@ -317,9 +270,9 @@ select.add-select{background:var(--surface);border:1px solid var(--border2);colo
         <span>— what happens to my daily limit?</span>
       </div>
       <div class="whatif-result">
-        <div class="wi-item"><div class="wi-label">Balance after</div><div class="wi-val" id="wi-after-bal">£815</div></div>
-        <div class="wi-item"><div class="wi-label">New daily limit</div><div class="wi-val amber" id="wi-new-daily">—</div></div>
-        <div class="wi-item"><div class="wi-label">Change per day</div><div class="wi-val" id="wi-diff">—</div></div>
+        <div class="wi-item"><div class="wi-label">Balance after</div><div class="wi-val priv-val" id="wi-after-bal">£815</div></div>
+        <div class="wi-item"><div class="wi-label">New daily limit</div><div class="wi-val amber priv-val" id="wi-new-daily">—</div></div>
+        <div class="wi-item"><div class="wi-label">Change per day</div><div class="wi-val priv-val" id="wi-diff">—</div></div>
       </div>
     </div>
 
@@ -327,19 +280,19 @@ select.add-select{background:var(--surface);border:1px solid var(--border2);colo
     <div class="pots-grid">
       <div class="pot savings">
         <div class="pot-top"><span class="pot-label">Cash savings</span><span class="pot-tag tag-sav">Savings</span></div>
-        <div class="pot-value" id="sav-display">£2,000</div>
-        <div class="pot-input-wrap"><span class="pot-pfx">£</span><input type="number" id="sav-input" value="2000" min="0" step="1"></div>
+        <div class="pot-value priv-val" id="sav-display">£2,000</div>
+        <div class="pot-input-wrap priv-input"><span class="pot-pfx">£</span><input type="number" id="sav-input" value="2000" min="0" step="1"></div>
       </div>
       <div class="pot shares">
         <div class="pot-top"><span class="pot-label">Investment portfolio</span><span class="pot-tag tag-sh">Shares</span></div>
-        <div class="pot-value" id="sh-display">£1,200</div>
-        <div class="pot-input-wrap"><span class="pot-pfx">£</span><input type="number" id="sh-input" value="1200" min="0" step="1"></div>
+        <div class="pot-value priv-val" id="sh-display">£1,200</div>
+        <div class="pot-input-wrap priv-input"><span class="pot-pfx">£</span><input type="number" id="sh-input" value="1200" min="0" step="1"></div>
       </div>
       <div class="pot gen">
-        <div class="pot-top"><span class="pot-label">Genesis 21:34 · 7yr</span><span class="pot-tag tag-gen">Gen 21:34</span></div>
-        <div class="pot-value" id="gen-display">£4,700</div>
-        <div class="pot-input-wrap"><span class="pot-pfx">£</span><input type="number" id="gen-input" value="4700" min="0" step="1"></div>
-        <div class="pot-note">Touch-free for 7 years</div>
+        <div class="pot-top"><span class="pot-label">Genesis 21:34</span><span class="pot-tag tag-gen">Gen 21:34</span></div>
+        <div class="pot-value priv-val" id="gen-display">£4,700</div>
+        <div class="pot-input-wrap priv-input"><span class="pot-pfx">£</span><input type="number" id="gen-input" value="4700" min="0" step="1"></div>
+        <div class="pot-note">Touch-free until 2033</div>
       </div>
     </div>
 
@@ -352,7 +305,7 @@ select.add-select{background:var(--surface);border:1px solid var(--border2);colo
       <div style="display:flex;flex-direction:column;gap:12px;">
         <div class="bsec">
           <div class="bsec-head"><span class="bsec-title">🌱 Savings &amp; commitments</span><span class="bsec-total" id="save-total">—</span></div>
-          <div id="save-rows"></div>
+          <div id="save-rows" class="priv-val"></div>
         </div>
         <div class="bsec">
           <div class="bsec-head"><span class="bsec-title">🔄 Variable costs</span><span class="bsec-total" id="var-total">—</span></div>
@@ -378,204 +331,126 @@ select.add-select{background:var(--surface);border:1px solid var(--border2);colo
 
     <div class="monthbar-card">
       <div class="monthbar-top">
-        <div class="monthbar-heading">% of £<span id="income-lbl">5,230</span> monthly income allocated</div>
-        <div class="monthbar-pct" id="alloc-pct">—%</div>
+        <div class="monthbar-heading">% of £<span id="income-lbl" class="priv-val">5,230</span> monthly income allocated</div>
+        <div class="monthbar-pct priv-val" id="alloc-pct">—%</div>
       </div>
-      <div class="stacked" id="stacked-bar"></div>
+      <div class="stacked priv-val" id="stacked-bar"></div>
       <div class="seg-labels">
-        <span class="seg-lbl" id="lbl-fixed">Fixed</span>
-        <span class="seg-lbl" id="lbl-save">Savings</span>
-        <span class="seg-lbl" id="lbl-var">Variable</span>
-        <span class="seg-lbl" id="lbl-free">Free</span>
+        <span class="seg-lbl priv-val" id="lbl-fixed">Fixed</span>
+        <span class="seg-lbl priv-val" id="lbl-save">Savings</span>
+        <span class="seg-lbl priv-val" id="lbl-var">Variable</span>
+        <span class="seg-lbl priv-val" id="lbl-free">Free</span>
       </div>
     </div>
 
     <div class="summary-card">
       <div class="sec-label">Monthly summary</div>
       <div class="sumrow">
-        <div class="sitem"><div class="sitem-label">Income</div><div class="sitem-val gold" id="s-income">—</div></div>
-        <div class="sitem"><div class="sitem-label">Fixed out</div><div class="sitem-val red" id="s-fixed">—</div></div>
-        <div class="sitem"><div class="sitem-label">Savings out</div><div class="sitem-val green" id="s-save">—</div></div>
-        <div class="sitem"><div class="sitem-label">Variable out</div><div class="sitem-val amber" id="s-var">—</div></div>
-        <div class="sitem"><div class="sitem-label">Calculated free</div><div class="sitem-val" id="s-remain">—</div></div>
-        <div class="sitem"><div class="sitem-label">Actual balance</div><div class="sitem-val purple" id="s-actual">£815</div></div>
+        <div class="sitem"><div class="sitem-label">Income</div><div class="sitem-val gold priv-val" id="s-income">—</div></div>
+        <div class="sitem"><div class="sitem-label">Fixed out</div><div class="sitem-val red priv-val" id="s-fixed">—</div></div>
+        <div class="sitem"><div class="sitem-label">Savings out</div><div class="sitem-val green priv-val" id="s-save">—</div></div>
+        <div class="sitem"><div class="sitem-label">Variable out</div><div class="sitem-val amber priv-val" id="s-var">—</div></div>
+        <div class="sitem"><div class="sitem-label">Actual balance</div><div class="sitem-val purple priv-val" id="s-actual">£815</div></div>
       </div>
       <div class="divider"></div>
-      <div class="compare-row">
+      <div class="compare-row priv-val">
         <span class="compare-label">Calculated free cash vs actual balance</span>
         <div class="compare-vals">
           <span class="cv-dim">Calculated: <span id="cmp-calc">—</span></span>
           <span class="cv-strong">Actual: <span id="cmp-actual">£815</span></span>
         </div>
       </div>
-      <div class="compare-row">
+      <div class="compare-row priv-val">
         <span class="compare-label">Difference (actual − calculated)</span>
         <span class="cv-strong" id="cmp-diff">—</span>
       </div>
-      <div class="chart-wrap">
-        <canvas id="budgetChart" role="img" aria-label="Doughnut chart showing monthly budget allocation">Monthly budget breakdown.</canvas>
+      <div class="chart-wrap priv-val">
+        <canvas id="budgetChart" role="img" aria-label="Budget breakdown chart"></canvas>
       </div>
-      <div class="legend" id="chart-legend"></div>
+      <div class="legend priv-val" id="chart-legend"></div>
     </div>
 
   </div>
 
-  <!-- ═══ TAB 2: GROCERIES ═══ -->
-  <div id="tab-groceries" class="tab-panel">
-
-    <div class="grocery-header">
-      <div class="sec-label" style="margin-bottom:0;flex:1;">Grocery tracker</div>
-      <div class="grocery-stats">
-        <div class="gstat"><div class="gstat-label">Items tracked</div><div class="gstat-val" id="g-total-items">19</div></div>
-        <div class="gstat"><div class="gstat-label">Total units</div><div class="gstat-val" id="g-stock-total">—</div></div>
-        <div class="gstat"><div class="gstat-label">Spent (groceries)</div><div class="gstat-val amber" id="g-spent-stat">€0.00</div></div>
-      </div>
-    </div>
-
-    <div class="grocery-spend-banner">
-      <div>
-        <div class="gsb-label">🧾 Grocery spend — submits to variable costs (Tab 1)</div>
-        <div class="gsb-sub">Tap + when you buy an item. Hit "Submit shop" when done to lock it into your budget.</div>
-      </div>
-      <div class="gsb-right">
-        <div class="gsb-total" id="g-spend-total">€0.00</div>
-        <div class="gsb-note">= <span id="g-var-added">£0</span> added to variable costs</div>
-        <button class="submit-shop-btn" id="submit-shop-btn" style="margin-top:8px;">Submit shop</button>
-        <div class="submit-confirm" id="submit-confirm"></div>
-      </div>
-    </div>
-
-    <div class="grocery-table-wrap">
-      <div class="grocery-table-head">
-        <span class="gth">Item</span>
-        <span class="gth">Shop</span>
-        <span class="gth">Unit price</span>
-        <span class="gth">In stock</span>
-        <span class="gth">Spent</span>
-      </div>
-      <div id="grocery-rows"></div>
-    </div>
-
-    <div class="add-grocery-card">
-      <div class="add-grocery-title">➕ Add a grocery item</div>
-      <div class="add-grocery-form">
-        <input type="text" id="ag-name" placeholder="Item name" maxlength="40" style="flex:2;">
-        <input type="text" id="ag-shop" placeholder="Shop" maxlength="30" style="flex:1.5;">
-        <div style="display:flex;align-items:center;">
-          <span class="ag-pfx">€</span>
-          <input type="number" id="ag-price" placeholder="0.00" min="0" step="0.01" style="width:80px;border-radius:0 6px 6px 0;height:34px;font-size:13px;border-left:none;">
+  <!-- TAB 2: BODY -->
+  <div id="tab-body" class="tab-panel">
+    <div class="payday-hero">
+      <div class="payday-inner">
+        <div class="sec-label">Weight tracker</div>
+        <div class="payday-stats" style="margin-bottom:1.25rem;">
+          <div class="pstat">
+            <div class="pstat-label">Current weight</div>
+            <div class="pstat-value green" id="body-current-st">17 st 2</div>
+            <div class="pstat-sub" id="body-current-kg">109.1 kg</div>
+          </div>
+          <div class="pstat">
+            <div class="pstat-label">Goal weight</div>
+            <div class="pstat-value amber">16 st 12</div>
+            <div class="pstat-sub">107.0 kg · end of May</div>
+          </div>
         </div>
-        <button class="add-btn" id="ag-add-btn">Add item</button>
+        <div class="timer-ring-wrap">
+          <svg viewBox="0 0 210 210" width="210" height="210" style="display:block;">
+            <circle cx="105" cy="105" r="92" fill="none" stroke="#E8E2D0" stroke-width="10"/>
+            <circle id="body-ring" cx="105" cy="105" r="92" fill="none" stroke="#2E7D52" stroke-width="10"
+              stroke-linecap="round" stroke-dasharray="578" stroke-dashoffset="578"
+              transform="rotate(-90 105 105)" style="transition:stroke-dashoffset 1s ease;"/>
+          </svg>
+          <div class="timer-center">
+            <div class="timer-days" id="body-ring-lbl" style="font-size:42px;color:var(--green);">0%</div>
+            <div class="timer-label">to goal</div>
+          </div>
+        </div>
+        <div class="payday-stats" style="margin-bottom:1.25rem;">
+          <div class="pstat">
+            <div class="pstat-label">To lose</div>
+            <div class="pstat-value" id="body-to-lose" style="font-size:24px;">—</div>
+            <div class="pstat-sub">remaining</div>
+          </div>
+          <div class="pstat">
+            <div class="pstat-label">Lost so far</div>
+            <div class="pstat-value green" id="body-lost" style="font-size:24px;">0 kg</div>
+            <div class="pstat-sub">keep going 🔥</div>
+          </div>
+        </div>
+        <div style="background:var(--amber-bg);border:1px solid var(--border2);border-radius:var(--radius);padding:0.75rem 1rem;margin-bottom:1.25rem;font-size:12px;color:var(--amber);text-align:center;">
+          ⚡ 6 lbs in 2.5 weeks — challenging but achievable with clean eating + 4x football per week. You've got this.
+        </div>
+        <div style="border-top:1px solid var(--border);padding-top:1.25rem;">
+          <div style="font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:0.75rem;text-align:center;">Log today's weight</div>
+          <div style="display:flex;justify-content:center;gap:10px;align-items:flex-end;flex-wrap:wrap;">
+            <div class="igroup" style="align-items:center;">
+              <label style="font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:0.06em;">kg</label>
+              <div style="display:flex;align-items:center;margin-top:4px;">
+                <span class="pfx" style="height:38px;">kg</span>
+                <input type="number" id="body-kg-input" placeholder="e.g. 108.5" min="50" max="200" step="0.1" style="width:120px;">
+              </div>
+            </div>
+            <button class="add-btn" id="body-log-btn" style="height:38px;">Log weight</button>
+          </div>
+          <div style="font-size:11px;color:var(--text3);text-align:center;margin-top:6px;">Input in kg — converts to stone automatically</div>
+        </div>
       </div>
     </div>
 
-    <div class="shopping-list-card">
-      <div class="shopping-list-title">🛍 Running low (2 or fewer)</div>
-      <div class="shopping-items" id="shopping-list"><span class="no-items">All stocked up!</span></div>
+    <div class="sec-label" style="margin-bottom:0.75rem;">Daily log — <span id="body-month-label">May 2026</span></div>
+    <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);overflow:hidden;margin-bottom:1.25rem;">
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:1px;background:var(--border);" id="body-day-grid"></div>
     </div>
-
   </div>
 
-  <!-- ═══ TAB 3: CAR ═══ -->
-  <div id="tab-car" class="tab-panel">
-
-    <div class="grocery-header">
-      <div class="sec-label" style="margin-bottom:0;flex:1;">Car expenses</div>
-      <div class="grocery-stats">
-        <div class="gstat"><div class="gstat-label">This session</div><div class="gstat-val amber" id="car-session-total">£0.00</div></div>
-        <div class="gstat"><div class="gstat-label">Submitted</div><div class="gstat-val green" id="car-submitted-total">£0.00</div></div>
+  <!-- PIN MODAL -->
+  <div class="pin-modal" id="pin-modal">
+    <div class="pin-box">
+      <div class="po-icon">🔒</div>
+      <div class="po-title">Private</div>
+      <div class="po-sub">Enter PIN to unlock</div>
+      <div class="po-pin-row">
+        <input type="password" class="po-pin" id="po-pin-input" maxlength="6" placeholder="••••" inputmode="numeric">
+        <button class="po-btn" id="po-unlock-btn">Unlock</button>
       </div>
+      <div class="po-error" id="po-error"></div>
     </div>
-
-    <div class="car-widgets-grid">
-      <div class="car-widget-card">
-        <div class="cw-title">⛽ Petrol tank</div>
-        <div class="tank-visual">
-          <div class="tank-body">
-            <div class="tank-fill" id="tank-fill" style="height:50%"></div>
-          </div>
-          <div class="tank-labels">
-            <span class="tank-lbl">F</span>
-            <span class="tank-lbl" style="margin-top:auto;">E</span>
-          </div>
-        </div>
-        <div class="tank-pct-display" id="tank-pct-display">50%</div>
-        <label class="cw-label">Tank level</label>
-        <input type="range" id="tank-level" min="0" max="100" value="50" step="5" style="width:100%;margin:4px 0 10px;accent-color:var(--gold);cursor:pointer;">
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-          <div class="igroup">
-            <label class="cw-label">Litres filled</label>
-            <div style="display:flex;align-items:center;">
-              <span class="cw-pfx">L</span>
-              <input type="number" id="tank-litres" value="" placeholder="0" min="0" step="0.5" style="height:32px;font-size:13px;width:80px;">
-            </div>
-          </div>
-          <div class="igroup">
-            <label class="cw-label">Cost (£)</label>
-            <div style="display:flex;align-items:center;">
-              <span class="cw-pfx">£</span>
-              <input type="number" id="tank-cost" value="" placeholder="0.00" min="0" step="0.01" style="height:32px;font-size:13px;width:80px;">
-            </div>
-          </div>
-        </div>
-        <div class="tank-fill-history" id="tank-fill-history"></div>
-        <button class="submit-shop-btn" id="submit-tank-btn" style="margin-top:10px;">Submit fill to variable costs</button>
-        <div class="submit-confirm" id="submit-tank-confirm"></div>
-      </div>
-      <div class="car-widget-card">
-        <div class="cw-title">🛡 Car insurance</div>
-        <div class="cw-label" style="margin-bottom:4px;">Monthly premium (£)</div>
-        <div style="display:flex;align-items:center;margin-bottom:10px;">
-          <span class="cw-pfx">£</span>
-          <input type="number" id="car-insurance-input" value="" placeholder="0" min="0" step="1" style="height:32px;font-size:13px;width:100%;border-radius:0 6px 6px 0;">
-        </div>
-        <div class="cw-label" style="margin-bottom:4px;">Provider</div>
-        <input type="text" id="car-insurance-provider" placeholder="e.g. Admiral" maxlength="40"
-          style="width:100%;background:var(--surface);border:1px solid var(--border2);color:var(--text);font-family:var(--font-body);font-size:13px;padding:0 10px;height:32px;border-radius:var(--radius);outline:none;margin-bottom:10px;">
-        <div class="cw-label" style="margin-bottom:4px;">Renewal date</div>
-        <input type="date" id="car-insurance-renewal"
-          style="width:100%;background:var(--surface);border:1px solid var(--border2);color:var(--text);font-family:var(--font-mono);font-size:13px;padding:0 10px;height:32px;border-radius:var(--radius);outline:none;margin-bottom:6px;">
-        <div class="insurance-note" id="insurance-renewal-note"></div>
-        <div class="cw-note">Premium submits to variable costs via button below</div>
-      </div>
-    </div>
-
-    <div class="grocery-table-wrap">
-      <div class="car-table-head">
-        <span class="gth">Category</span>
-        <span class="gth">Description</span>
-        <span class="gth">Amount (£)</span>
-        <span class="gth">Date</span>
-        <span class="gth"></span>
-      </div>
-      <div id="car-expense-rows"><div style="padding:1rem;font-size:13px;color:var(--text3);font-style:italic;">No expenses logged yet.</div></div>
-      <div style="display:flex;align-items:center;justify-content:space-between;padding:0.75rem 1rem;border-top:1px solid var(--border);background:var(--surface3);flex-wrap:wrap;gap:8px;">
-        <div style="font-size:13px;color:var(--text2);">Total: <span style="font-family:var(--font-mono);font-weight:500;color:var(--text);" id="car-spend-total">£0.00</span> &nbsp;→&nbsp; <span style="font-size:12px;color:var(--text3);" id="car-var-added">£0 added to variable costs</span></div>
-        <div style="display:flex;align-items:center;gap:8px;">
-          <button class="submit-shop-btn" id="submit-car-btn" style="width:auto;padding:0 16px;">Submit to Tab 1</button>
-          <div class="submit-confirm" id="submit-car-confirm"></div>
-        </div>
-      </div>
-    </div>
-
-    <div class="add-grocery-card">
-      <div class="add-grocery-title">➕ Log a car expense</div>
-      <div class="add-grocery-form">
-        <select class="add-select" id="car-category" style="height:34px;flex:1.5;">
-          <option value="Car wash">Car wash</option>
-          <option value="Parking fine">Parking fine</option>
-          <option value="Parking ticket">Parking ticket</option>
-          <option value="Petrol">Petrol</option>
-        </select>
-        <input type="text" id="car-desc" placeholder="Notes (optional)" maxlength="50" style="flex:2;">
-        <div style="display:flex;align-items:center;">
-          <span class="ag-pfx">£</span>
-          <input type="number" id="car-amount" placeholder="0.00" min="0" step="0.01" style="width:90px;border-radius:0 6px 6px 0;height:34px;font-size:13px;border-left:none;">
-        </div>
-        <button class="add-btn" id="car-add-btn">Add</button>
-      </div>
-    </div>
-
   </div>
 
   <footer class="footer">Lion in the Street · All values in £ · Euros converted at 0.855 · Updates live as you type</footer>
@@ -586,10 +461,8 @@ const EUR=0.855;
 const fmt=n=>'£'+Math.round(n).toLocaleString('en-GB');
 const fmtRaw=n=>Math.round(n).toLocaleString('en-GB');
 let submittedGroceryGbp=0;
-let submittedCarGbp=0;
-let submittedTankGbp=0;
 
-/* ── TAB SWITCHING ── */
+/* TAB SWITCHING */
 document.querySelectorAll('.tab-btn').forEach(btn=>{
   btn.addEventListener('click',()=>{
     document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
@@ -599,23 +472,23 @@ document.querySelectorAll('.tab-btn').forEach(btn=>{
   });
 });
 
-/* ── BUDGET DATA ── */
+/* BUDGET DATA */
 const fixedItems=[
-  {name:'Tithe (10% of income)',val:523},
-  {name:'Child support',val:333},
   {name:'Rent',val:1800},
-  {name:'Internet (€54)',val:Math.round(54*EUR)},
-  {name:'Water (€20)',val:Math.round(20*EUR)},
-  {name:'Gas (€47)',val:Math.round(47*EUR)},
-  {name:'Phone (€15)',val:Math.round(15*EUR)},
+  {name:'Tithe',val:523},
+  {name:'Gen 21:14',val:333},
+  {name:'Internet',val:Math.round(54*EUR)},
+  {name:'Gas',val:Math.round(47*EUR)},
+  {name:'Water',val:Math.round(20*EUR)},
+  {name:'Phone',val:Math.round(15*EUR)},
 ];
 const saveItems=[
   {name:'Genesis 21:34 (20%/mo)',val:980},
   {name:'Shares top-up',val:100},
 ];
 const varItems=[
-  {name:'Petrol (€250)',val:Math.round(250*EUR)},
-  {name:'Food & drink (€600)',val:Math.round(600*EUR)},
+  {name:'Food & drink',val:0},
+  {name:'Petrol',val:0},
 ];
 
 function renderRows(id,items){
@@ -642,20 +515,18 @@ function rerenderSorted(){
 
 function getNextPayday(){
   const now=new Date();
-  const y=now.getFullYear();
-  const m=now.getMonth();
+  const y=now.getFullYear(),m=now.getMonth();
   function lastFridayOf(yr,mo){
     const last=new Date(yr,mo+1,0);
     const dow=last.getDay();
-    const diff=(dow>=5)?(dow-5):(dow+2);
+    const diff=dow>=5?(dow-5):(dow+2);
     last.setDate(last.getDate()-diff);
     return last;
   }
   let candidate=lastFridayOf(y,m);
   const todayMidnight=new Date(y,m,now.getDate());
   if(candidate<=todayMidnight){
-    if(m===11) candidate=lastFridayOf(y+1,0);
-    else candidate=lastFridayOf(y,m+1);
+    candidate=m===11?lastFridayOf(y+1,0):lastFridayOf(y,m+1);
   }
   return candidate;
 }
@@ -674,8 +545,6 @@ function recalc(){
   document.querySelectorAll('[data-group="custom-save"]').forEach(inp=>{st+=parseFloat(inp.value)||0;});
   document.querySelectorAll('[data-group="custom-var"]').forEach(inp=>{vt+=parseFloat(inp.value)||0;});
   vt+=submittedGroceryGbp;
-  vt+=submittedCarGbp;
-  vt+=submittedTankGbp;
   document.getElementById('fixed-total').textContent=fmt(ft);
   document.getElementById('save-total').textContent=fmt(st);
   document.getElementById('var-total').textContent=fmt(vt);
@@ -684,8 +553,6 @@ function recalc(){
   document.getElementById('s-fixed').textContent=fmt(ft);
   document.getElementById('s-save').textContent=fmt(st);
   document.getElementById('s-var').textContent=fmt(vt);
-  const remEl=document.getElementById('s-remain');
-  remEl.textContent=fmt(calc);remEl.className='sitem-val '+(calc>=0?'green':'red');
   document.getElementById('s-actual').textContent=fmt(actual);
   document.getElementById('cmp-calc').textContent=fmt(calc);
   document.getElementById('cmp-actual').textContent=fmt(actual);
@@ -735,18 +602,19 @@ function updatePayday(actual,income){
 
 function updateWhatIf(actual){
   const spend=parseFloat(document.getElementById('wi-amount').value)||0;
-  const payday=getNextPayday();const now=new Date();
-  const days=Math.ceil((payday-now)/86400000);
+  const payday=getNextPayday();
+  const now=new Date();
+  const days=Math.round((payday-new Date(now.getFullYear(),now.getMonth(),now.getDate()))/86400000);
   const afterBal=actual-spend;
   const newDaily=days>0?afterBal/days:afterBal;
   const currentDaily=days>0?actual/days:actual;
   const diff=newDaily-currentDaily;
   const afterEl=document.getElementById('wi-after-bal');
-  afterEl.textContent=fmt(afterBal);afterEl.className='wi-val '+(afterBal>=0?'green':'red');
+  afterEl.textContent=fmt(afterBal);afterEl.className='wi-val priv-val '+(afterBal>=0?'green':'red');
   document.getElementById('wi-new-daily').textContent='£'+Math.max(0,newDaily).toFixed(2);
   const diffEl=document.getElementById('wi-diff');
   diffEl.textContent=(diff>=0?'+':'')+'£'+diff.toFixed(2)+'/day';
-  diffEl.className='wi-val '+(diff>=0?'green':'red');
+  diffEl.className='wi-val priv-val '+(diff>=0?'green':'red');
 }
 
 function updatePots(){
@@ -768,146 +636,82 @@ function updateChart(ft,st,vt){
   document.getElementById('chart-legend').innerHTML=labels.map((l,i)=>`<span class="legend-item"><span class="legend-dot" style="background:${colors[i]}"></span>${l}: ${fmt(data[i])}</span>`).join('');
 }
 
-/* ── GROCERY DATA ── */
-const groceries=[
-  {name:'Apples',       shop:'Albert Heijn', price:2.49, stock:3, spent:0},
-  {name:'Bananas',      shop:'Albert Heijn', price:1.29, stock:4, spent:0},
-  {name:'Bread',        shop:'Albert Heijn', price:2.19, stock:2, spent:0},
-  {name:'Cheerios',     shop:'Albert Heijn', price:3.49, stock:2, spent:0},
-  {name:'Chicken',      shop:'Albert Heijn', price:6.99, stock:1, spent:0},
-  {name:'Crackers',     shop:'Albert Heijn', price:1.89, stock:3, spent:0},
-  {name:'Free range eggs',shop:'Albert Heijn',price:3.29,stock:6,spent:0},
-  {name:'Greek yoghurt',shop:'Albert Heijn', price:1.99, stock:2, spent:0},
-  {name:'Kitchen roll', shop:'Albert Heijn', price:2.49, stock:2, spent:0},
-  {name:'Mackerel',     shop:'Aldi',         price:1.29, stock:4, spent:0},
-  {name:'Milk',         shop:'Albert Heijn', price:1.09, stock:3, spent:0},
-  {name:'Mince',        shop:'Albert Heijn', price:5.49, stock:1, spent:0},
-  {name:'Salmon',       shop:'Albert Heijn', price:4.99, stock:2, spent:0},
-  {name:'Sardines',     shop:'Aldi',         price:0.99, stock:5, spent:0},
-  {name:'Sparkling water (San Pellegrino)',shop:'Albert Heijn',price:1.79,stock:6,spent:0},
-  {name:'Toilet paper', shop:'Albert Heijn', price:3.99, stock:3, spent:0},
-  {name:'Tuna',         shop:'Aldi',         price:0.89, stock:5, spent:0},
-  {name:'Vanilla milk', shop:'Albert Heijn', price:1.49, stock:2, spent:0},
-  {name:'Water',        shop:'Albert Heijn', price:0.89, stock:4, spent:0},
-];
-
-const LOW_THRESHOLD=2;
-
-function grocerySpendTotal(){
-  return groceries.reduce((s,g)=>s+g.spent,0);
+/* BODY TRACKER */
+const CURRENT_KG=109.1,GOAL_KG=107.0,START_KG=109.1;
+function kgToStone(kg){const lbs=kg*2.20462;return`${Math.floor(lbs/14)} st ${Math.round(lbs%14)} lb`;}
+const bodyLogs={};
+function updateBodyHero(kg){
+  document.getElementById('body-current-st').textContent=kgToStone(kg);
+  document.getElementById('body-current-kg').textContent=kg.toFixed(1)+' kg';
+  const lost=Math.max(0,START_KG-kg);
+  document.getElementById('body-lost').textContent=lost.toFixed(1)+' kg';
+  document.getElementById('body-to-lose').textContent=Math.max(0,kg-GOAL_KG).toFixed(1)+' kg';
+  const pct=Math.min(100,Math.max(0,Math.round((START_KG-kg)/(START_KG-GOAL_KG)*100)));
+  document.getElementById('body-ring-lbl').textContent=pct+'%';
+  const circ=2*Math.PI*92;
+  document.getElementById('body-ring').setAttribute('stroke-dasharray',circ.toFixed(1));
+  document.getElementById('body-ring').setAttribute('stroke-dashoffset',(circ*(1-pct/100)).toFixed(1));
 }
-
-function syncGroceryToVar(){
-  const totalEur=grocerySpendTotal();
-  const totalGbp=totalEur*EUR;
-  document.getElementById('g-spend-total').textContent='€'+totalEur.toFixed(2);
-  document.getElementById('g-spent-stat').textContent='€'+totalEur.toFixed(2);
-  document.getElementById('g-var-added').textContent=fmt(totalGbp);
-}
-
-document.getElementById('submit-shop-btn').addEventListener('click',()=>{
-  const totalEur=grocerySpendTotal();
-  if(totalEur===0)return;
-  submittedGroceryGbp=totalEur*EUR;
-  syncGroceryToVar();
-  recalc();
-  const btn=document.getElementById('submit-shop-btn');
-  btn.textContent='Submitted ✓';
-  btn.disabled=true;
-  document.getElementById('submit-confirm').textContent=fmt(submittedGroceryGbp)+' added to variable costs on Tab 1';
-  setTimeout(()=>{btn.textContent='Submit shop';btn.disabled=false;},4000);
-});
-
-function renderGroceries(){
-  const el=document.getElementById('grocery-rows');
-  el.innerHTML='';
-  let stockTotal=0;
-  groceries.forEach((item,i)=>{
-    stockTotal+=item.stock;
-    const isLow=item.stock<=LOW_THRESHOLD;
-    const row=document.createElement('div');
-    row.className='grocery-row';
-    row.id='grow-'+i;
-    row.innerHTML=`
-      <span class="g-name">${item.name}</span>
-      <input class="g-editable" data-gi="${i}" data-field="shop" value="${item.shop}">
-      <div style="display:flex;align-items:center;gap:2px;">
-        <span style="font-size:11px;color:var(--text3);font-family:var(--font-mono);">€</span>
-        <input class="g-editable" type="number" data-gi="${i}" data-field="price" value="${item.price.toFixed(2)}" min="0" step="0.01" style="width:52px;-moz-appearance:textfield;">
-        <style>.g-editable[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;}</style>
-      </div>
-      <div class="g-stock-wrap">
-        <button class="g-stock-btn" data-i="${i}" data-d="-1" title="Used one">−</button>
-        <span class="g-stock-num" id="stock-${i}" style="${isLow?'color:var(--red)':''}">${item.stock}</span>
-        <button class="g-stock-btn" data-i="${i}" data-d="1" title="Bought one">+</button>
-      </div>
-      <span class="g-spent-cell" id="gspent-${i}">${item.spent>0?'€'+item.spent.toFixed(2):'—'}</span>`;
-    el.appendChild(row);
-  });
-  document.getElementById('g-total-items').textContent=groceries.length;
-  document.getElementById('g-stock-total').textContent=stockTotal;
-  updateShoppingList();
-}
-
-function updateShoppingList(){
-  const lowItems=groceries.filter(g=>g.stock<=LOW_THRESHOLD);
-  const el=document.getElementById('shopping-list');
-  el.innerHTML=lowItems.length===0
-    ?'<span class="no-items">All stocked up!</span>'
-    :lowItems.map(g=>`<span class="shopping-chip">${g.name} (${g.stock} left)</span>`).join('');
-}
-
-document.getElementById('grocery-rows').addEventListener('click',e=>{
-  const btn=e.target.closest('[data-d]');
-  if(!btn)return;
-  const i=parseInt(btn.dataset.i);
-  const d=parseInt(btn.dataset.d);
-  if(d===1){
-    groceries[i].stock+=1;
-    groceries[i].spent=parseFloat((groceries[i].spent+groceries[i].price).toFixed(2));
-  } else {
-    if(groceries[i].stock===0)return;
-    groceries[i].stock-=1;
-    groceries[i].spent=parseFloat(Math.max(0,groceries[i].spent-groceries[i].price).toFixed(2));
+function renderBodyGrid(){
+  const now=new Date();
+  const y=now.getFullYear(),m=now.getMonth();
+  const days=new Date(y,m+1,0).getDate();
+  const months=['January','February','March','April','May','June','July','August','September','October','November','December'];
+  document.getElementById('body-month-label').textContent=months[m]+' '+y;
+  const grid=document.getElementById('body-day-grid');
+  grid.innerHTML='';
+  for(let d=1;d<=days;d++){
+    const key=y+'-'+String(m+1).padStart(2,'0')+'-'+String(d).padStart(2,'0');
+    const kg=bodyLogs[key];
+    const isToday=d===now.getDate();
+    const cell=document.createElement('div');
+    cell.className='body-day-cell'+(isToday?' today-cell':'');
+    cell.innerHTML=`<span class="body-day-num">${d} ${months[m].slice(0,3)}</span>
+      <span class="body-day-val ${kg?'logged':''}">${kg?kg.toFixed(1)+' kg':'—'}</span>
+      <span class="body-day-stone">${kg?kgToStone(kg):''}</span>`;
+    grid.appendChild(cell);
   }
-  renderGroceries();
-  syncGroceryToVar();
+}
+document.getElementById('body-log-btn').addEventListener('click',()=>{
+  const kg=parseFloat(document.getElementById('body-kg-input').value);
+  if(!kg||kg<50||kg>200)return;
+  const now=new Date();
+  const key=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+String(now.getDate()).padStart(2,'0');
+  bodyLogs[key]=kg;
+  document.getElementById('body-kg-input').value='';
+  updateBodyHero(kg);
+  renderBodyGrid();
 });
 
-document.getElementById('grocery-rows').addEventListener('input',e=>{
-  const gi=e.target.dataset.gi;
-  const field=e.target.dataset.field;
-  if(gi===undefined||!field)return;
-  const i=parseInt(gi);
-  if(field==='shop') groceries[i].shop=e.target.value;
-  else if(field==='price') groceries[i].price=parseFloat(e.target.value)||0;
+/* PRIVACY */
+const CORRECT_PIN='0160';
+let isLocked=true;
+document.body.classList.add('locked');
+function lockPrivate(){
+  isLocked=true;document.body.classList.add('locked');
+  document.getElementById('lock-btn').textContent='🔓 Unlock';
+}
+function unlockPrivate(){
+  isLocked=false;document.body.classList.remove('locked');
+  document.getElementById('pin-modal').classList.remove('show');
+  document.getElementById('lock-btn').textContent='🔒 Lock';
+  document.getElementById('po-error').textContent='';
+}
+document.getElementById('lock-btn').addEventListener('click',()=>{
+  if(isLocked){document.getElementById('pin-modal').classList.add('show');setTimeout(()=>document.getElementById('po-pin-input').focus(),100);}
+  else lockPrivate();
+});
+document.getElementById('po-unlock-btn').addEventListener('click',()=>{
+  const pin=document.getElementById('po-pin-input').value;
+  if(pin===CORRECT_PIN){document.getElementById('po-pin-input').value='';unlockPrivate();}
+  else{document.getElementById('po-error').textContent='Incorrect PIN';document.getElementById('po-pin-input').value='';document.getElementById('po-pin-input').focus();}
+});
+document.getElementById('po-pin-input').addEventListener('keydown',e=>{if(e.key==='Enter')document.getElementById('po-unlock-btn').click();});
+document.getElementById('pin-modal').addEventListener('click',e=>{
+  if(e.target===document.getElementById('pin-modal')){document.getElementById('pin-modal').classList.remove('show');document.getElementById('po-pin-input').value='';document.getElementById('po-error').textContent='';}
 });
 
-document.getElementById('ag-add-btn').addEventListener('click',()=>{
-  const name=document.getElementById('ag-name').value.trim();
-  const shop=document.getElementById('ag-shop').value.trim()||'—';
-  const price=parseFloat(document.getElementById('ag-price').value)||0;
-  if(!name)return;
-  groceries.push({name,shop,price,stock:0,spent:0});
-  document.getElementById('ag-name').value='';
-  document.getElementById('ag-shop').value='';
-  document.getElementById('ag-price').value='';
-  renderGroceries();
-  syncGroceryToVar();
-});
-
-/* ── INIT ── */
-document.getElementById('header-date').textContent=new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
-renderRows('fixed-rows',fixedItems);
-renderRows('save-rows',saveItems);
-renderRows('var-rows',varItems);
-recalc();
-updatePots();
-renderGroceries();
-syncGroceryToVar();
-updatePayday(815,5230);
-
-/* ── ADD CUSTOM ROW ── */
+/* ADD CUSTOM ROW */
 let customCount=0;
 document.getElementById('add-btn').addEventListener('click',()=>{
   const name=document.getElementById('add-name').value.trim();
@@ -915,12 +719,11 @@ document.getElementById('add-btn').addEventListener('click',()=>{
   const cat=document.getElementById('add-category').value;
   if(!name)return;
   const groupMap={fixed:'custom-fixed',save:'custom-save',var:'custom-var'};
-  const labelMap={fixed:'fixed cost',save:'savings',var:'variable'};
+  const labelMap={fixed:'fixed',save:'savings',var:'variable'};
   const colorMap={fixed:'var(--red-bg)',save:'var(--green-bg)',var:'var(--amber-bg)'};
   const id='custom-'+(++customCount);
   const row=document.createElement('div');
-  row.className='brow';row.id='row-'+id;
-  row.style.background=colorMap[cat];
+  row.className='brow';row.id='row-'+id;row.style.background=colorMap[cat];
   row.innerHTML=`<span class="brow-name">${name} <span style="font-size:10px;color:var(--text3);font-style:italic;">(${labelMap[cat]})</span></span>
     <div style="display:flex;align-items:center;gap:6px;">
       <div class="brow-inp"><span class="brow-pfx">£</span>
@@ -928,11 +731,11 @@ document.getElementById('add-btn').addEventListener('click',()=>{
       <button onclick="document.getElementById('row-${id}').remove();recalc();" style="background:none;border:none;cursor:pointer;color:var(--text3);font-size:18px;line-height:1;padding:0 4px;">×</button>
     </div>`;
   document.getElementById('custom-rows').appendChild(row);
-  document.getElementById('add-name').value='';
-  document.getElementById('add-amount').value='';
+  document.getElementById('add-name').value='';document.getElementById('add-amount').value='';
   recalc();
 });
 
+/* EVENTS */
 document.getElementById('income-input').addEventListener('input',recalc);
 document.getElementById('actual-input').addEventListener('input',recalc);
 document.getElementById('wi-amount').addEventListener('input',()=>updateWhatIf(parseFloat(document.getElementById('actual-input').value)||0));
@@ -942,124 +745,16 @@ document.addEventListener('input',e=>{
 });
 ['sav','sh','gen'].forEach(id=>document.getElementById(id+'-input').addEventListener('input',updatePots));
 
-/* ── PETROL TANK ── */
-const tankLevel=document.getElementById('tank-level');
-const tankFill=document.getElementById('tank-fill');
-const tankPctDisplay=document.getElementById('tank-pct-display');
-const fillHistory=[];
-
-tankLevel.addEventListener('input',()=>{
-  const pct=parseInt(tankLevel.value);
-  tankFill.style.height=pct+'%';
-  tankFill.style.background=pct<=20?'var(--red)':pct<=40?'var(--amber)':'var(--amber)';
-  tankPctDisplay.textContent=pct+'%';
-  tankPctDisplay.style.color=pct<=20?'var(--red)':'var(--amber)';
-});
-
-document.getElementById('tank-cost').addEventListener('change',()=>{
-  const litres=parseFloat(document.getElementById('tank-litres').value)||0;
-  const cost=parseFloat(document.getElementById('tank-cost').value)||0;
-  if(litres>0&&cost>0){
-    const entry={litres,cost,date:new Date().toLocaleDateString('en-GB',{day:'numeric',month:'short'})};
-    fillHistory.unshift(entry);
-    if(fillHistory.length>5)fillHistory.pop();
-    renderFillHistory();
-  }
-});
-
-function renderFillHistory(){
-  const el=document.getElementById('tank-fill-history');
-  if(fillHistory.length===0){el.innerHTML='';return;}
-  el.innerHTML='<div style="font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:4px;">Recent fills</div>'+
-    fillHistory.map(e=>`<div class="fill-entry"><span>${e.date}</span><span>${e.litres}L</span><span style="font-family:var(--font-mono);">£${e.cost.toFixed(2)}</span></div>`).join('');
-}
-
-document.getElementById('submit-tank-btn').addEventListener('click',()=>{
-  const cost=parseFloat(document.getElementById('tank-cost').value)||0;
-  if(cost===0)return;
-  submittedTankGbp+=cost;
-  recalc();
-  const btn=document.getElementById('submit-tank-btn');
-  btn.textContent='Submitted ✓';btn.disabled=true;
-  document.getElementById('submit-tank-confirm').textContent=fmt(cost)+' added to variable costs on Tab 1';
-  setTimeout(()=>{btn.textContent='Submit fill to variable costs';btn.disabled=false;},4000);
-});
-
-const carExpenses=[];
-const catBadge={'Car wash':'badge-wash','Parking fine':'badge-fine','Parking ticket':'badge-ticket','Petrol':'badge-petrol'};
-
-document.getElementById('submit-car-btn').addEventListener('click',()=>{
-  const expTotal=carExpenses.reduce((s,e)=>s+e.amount,0);
-  const insurance=parseFloat(document.getElementById('car-insurance-input').value)||0;
-  const total=expTotal+insurance;
-  if(total===0)return;
-  submittedCarGbp=total;
-  document.getElementById('car-submitted-total').textContent='£'+total.toFixed(2);
-  document.getElementById('car-var-added').textContent=fmt(submittedCarGbp);
-  recalc();
-  const btn=document.getElementById('submit-car-btn');
-  btn.textContent='Submitted ✓';btn.disabled=true;
-  document.getElementById('submit-car-confirm').textContent=fmt(submittedCarGbp)+' added to variable costs on Tab 1';
-  setTimeout(()=>{btn.textContent='Submit car expenses';btn.disabled=false;},4000);
-});
-
-document.getElementById('car-insurance-renewal').addEventListener('change',()=>{
-  const val=document.getElementById('car-insurance-renewal').value;
-  if(!val)return;
-  const renewal=new Date(val);const now=new Date();
-  const days=Math.ceil((renewal-now)/86400000);
-  const note=document.getElementById('insurance-renewal-note');
-  if(days<0) note.textContent='Renewal was '+Math.abs(days)+' days ago — check your policy!';
-  else if(days<=30) note.textContent='Renewal in '+days+' days — coming up soon!';
-  else note.textContent='Renewal in '+days+' days';
-  note.style.color=days<=30?'var(--red)':'var(--text3)';
-});
-
-function renderCarExpenses(){
-  const el=document.getElementById('car-expense-rows');
-  const sorted=[...carExpenses].sort((a,b)=>a.cat.localeCompare(b.cat));
-  if(sorted.length===0){
-    el.innerHTML='<div style="padding:1rem;font-size:13px;color:var(--text3);font-style:italic;">No expenses logged yet.</div>';
-  } else {
-    el.innerHTML=sorted.map(e=>`
-      <div class="car-expense-row">
-        <span class="car-cat-badge ${catBadge[e.cat]||'badge-ticket'}">${e.cat}</span>
-        <span style="font-size:13px;color:var(--text2);">${e.desc||'—'}</span>
-        <span style="font-family:var(--font-mono);font-size:13px;">£${e.amount.toFixed(2)}</span>
-        <span style="font-size:11px;color:var(--text3);">${e.date}</span>
-        <button class="car-remove-btn" data-ci="${e.id}">×</button>
-      </div>`).join('');
-  }
-  const total=carExpenses.reduce((s,e)=>s+e.amount,0);
-  const ins=parseFloat(document.getElementById('car-insurance-input').value)||0;
-  const grand=total+ins;
-  document.getElementById('car-session-total').textContent='£'+grand.toFixed(2);
-  document.getElementById('car-spend-total').textContent='£'+grand.toFixed(2);
-  document.getElementById('car-var-added').textContent=fmt(submittedCarGbp)+' added to variable costs';
-}
-
-let carCount=0;
-document.getElementById('car-add-btn').addEventListener('click',()=>{
-  const cat=document.getElementById('car-category').value;
-  const desc=document.getElementById('car-desc').value.trim();
-  const amount=parseFloat(document.getElementById('car-amount').value)||0;
-  if(amount<=0)return;
-  carExpenses.push({id:++carCount,cat,desc,amount,date:new Date().toLocaleDateString('en-GB',{day:'numeric',month:'short'})});
-  document.getElementById('car-desc').value='';
-  document.getElementById('car-amount').value='';
-  renderCarExpenses();
-});
-
-document.getElementById('car-expense-rows').addEventListener('click',e=>{
-  const btn=e.target.closest('[data-ci]');
-  if(!btn)return;
-  const id=parseInt(btn.dataset.ci);
-  const idx=carExpenses.findIndex(x=>x.id===id);
-  if(idx>-1)carExpenses.splice(idx,1);
-  renderCarExpenses();
-});
-
-document.getElementById('car-insurance-input').addEventListener('input',renderCarExpenses);
+/* INIT */
+document.getElementById('header-date').textContent=new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+renderRows('fixed-rows',fixedItems);
+renderRows('save-rows',saveItems);
+renderRows('var-rows',varItems);
+recalc();
+updatePots();
+updateBodyHero(CURRENT_KG);
+renderBodyGrid();
+updatePayday(815,5230);
 </script>
 </body>
 </html>
